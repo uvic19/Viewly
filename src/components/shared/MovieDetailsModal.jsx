@@ -1,0 +1,466 @@
+import React, { useEffect, useState, useRef } from 'react';
+import { X, Star, Calendar, Clock, Play, Plus, Check, List, ChevronDown, Loader2 } from 'lucide-react';
+import { tmdb } from '../../lib/tmdb';
+import { supabase } from '../../lib/supabase';
+
+export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, onRemove, addingId, user }) {
+    const [details, setDetails] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [userStatus, setUserStatus] = useState(null);
+
+    // Custom Lists state
+    const [customLists, setCustomLists] = useState([]);
+    const [selectedLists, setSelectedLists] = useState([]);
+    const [showListMenu, setShowListMenu] = useState(false);
+    const [newListName, setNewListName] = useState('');
+    const [isCreatingList, setIsCreatingList] = useState(false);
+    const [isListActionLoading, setIsListActionLoading] = useState(false);
+    const listMenuRef = useRef(null);
+
+    useEffect(() => {
+        function handleClickOutside(event) {
+            if (listMenuRef.current && !listMenuRef.current.contains(event.target)) {
+                setShowListMenu(false);
+            }
+        }
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    const ensureTitleExists = async () => {
+        const { error: titleError } = await supabase
+            .from('titles')
+            .upsert({
+                tmdb_id: titleData.id,
+                title: titleData.title || titleData.name,
+                year: titleData.release_date ? parseInt(titleData.release_date.split('-')[0]) : (titleData.first_air_date ? parseInt(titleData.first_air_date.split('-')[0]) : null),
+                poster_url: titleData.poster_path ? `https://image.tmdb.org/t/p/w500${titleData.poster_path}` : null,
+                type: titleData.media_type || (titleData.title ? 'movie' : 'tv')
+            }, { onConflict: 'tmdb_id' });
+
+        if (titleError) throw titleError;
+
+        const { data: tData } = await supabase
+            .from('titles')
+            .select('id')
+            .eq('tmdb_id', titleData.id)
+            .single();
+
+        return tData.id;
+    };
+
+    const handleCreateList = async (e) => {
+        e.preventDefault();
+        if (!newListName.trim() || !user) return;
+        setIsCreatingList(true);
+        try {
+            const { data, error } = await supabase
+                .from('custom_lists')
+                .insert([{ user_id: user.id, name: newListName.trim() }])
+                .select('*')
+                .single();
+            if (error) throw error;
+            setCustomLists([data, ...customLists]);
+            setNewListName('');
+
+            // Optionally auto-add to this new list
+            await toggleListMembership(data.id);
+        } catch (err) {
+            console.error('Failed to create list:', err);
+        } finally {
+            setIsCreatingList(false);
+        }
+    };
+
+    const toggleListMembership = async (listId) => {
+        if (!user) return;
+        setIsListActionLoading(true);
+        try {
+            const intTitleId = await ensureTitleExists();
+            const isInList = selectedLists.includes(listId);
+
+            if (isInList) {
+                await supabase
+                    .from('custom_list_items')
+                    .delete()
+                    .eq('list_id', listId)
+                    .eq('title_id', intTitleId);
+                setSelectedLists(selectedLists.filter(id => id !== listId));
+            } else {
+                await supabase
+                    .from('custom_list_items')
+                    .insert([{ list_id: listId, title_id: intTitleId }]);
+                setSelectedLists([...selectedLists, listId]);
+            }
+        } catch (err) {
+            console.error('Failed to toggle list membership:', err);
+        } finally {
+            setIsListActionLoading(false);
+        }
+    };
+
+    const handleStatusClick = (status) => {
+        if (userStatus === status) {
+            // Toggle off
+            setUserStatus(null);
+            onRemove(titleData);
+        } else {
+            // Toggle on / Switch
+            setUserStatus(status);
+            onAdd(titleData, status);
+        }
+    };
+
+    useEffect(() => {
+        if (!isOpen || !titleData) {
+            setUserStatus(null);
+            return;
+        }
+
+        const fetchDetails = async () => {
+            setIsLoading(true);
+            try {
+                // Fetch full details including cast/crew
+                const data = await tmdb.getDetails(titleData.id, titleData.media_type);
+                setDetails(data);
+
+                if (user) {
+                    const { data: utData } = await supabase
+                        .from('user_titles')
+                        .select('status, titles!inner(tmdb_id)')
+                        .eq('user_id', user.id)
+                        .eq('titles.tmdb_id', titleData.id)
+                        .single();
+
+                    if (utData) {
+                        setUserStatus(utData.status);
+                    } else {
+                        setUserStatus(null);
+                    }
+
+                    // Fetch custom lists
+                    const { data: listsData } = await supabase
+                        .from('custom_lists')
+                        .select('*')
+                        .eq('user_id', user.id)
+                        .order('created_at', { ascending: false });
+
+                    if (listsData) setCustomLists(listsData);
+
+                    // Fetch list memberships for this title
+                    const { data: internalTitleData } = await supabase
+                        .from('titles')
+                        .select('id')
+                        .eq('tmdb_id', titleData.id)
+                        .single();
+
+                    if (internalTitleData) {
+                        const { data: listItemsData } = await supabase
+                            .from('custom_list_items')
+                            .select('list_id')
+                            .eq('title_id', internalTitleData.id);
+
+                        if (listItemsData) {
+                            setSelectedLists(listItemsData.map(item => item.list_id));
+                        }
+                    } else {
+                        setSelectedLists([]);
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to load details', err);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchDetails();
+
+        // Prevent body scroll when open
+        document.body.style.overflow = 'hidden';
+        return () => document.body.style.overflow = 'unset';
+    }, [isOpen, titleData, user]);
+
+    if (!isOpen || !titleData) return null;
+
+    return (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 md:p-8 bg-black/95">
+            <div
+                className="fixed inset-0"
+                onClick={onClose}
+            ></div>
+
+            <div
+                className="relative w-full max-w-7xl bg-[#12141c] rounded-3xl shadow-2xl border border-white/10 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-300"
+                style={{ height: 'auto', maxHeight: '90vh' }}
+            >
+                <button
+                    onClick={onClose}
+                    className="absolute top-4 right-4 z-50 p-2.5 rounded-full bg-black/60 text-white hover:bg-black/90 transition-all border border-white/10"
+                >
+                    <X className="w-5 h-5" />
+                </button>
+
+                {isLoading ? (
+                    <div className="h-96 flex items-center justify-center">
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+                    </div>
+                ) : details && (
+                    <div className="flex flex-col md:flex-row flex-1 overflow-hidden min-h-0">
+                        {/* Poster Side - Fixed on Desktop */}
+                        <div className="hidden md:block w-[35%] shrink-0 bg-surface-dark relative border-r border-white/5">
+                            {details.poster_path ? (
+                                <img
+                                    src={tmdb.getImageUrl(details.poster_path, 'w500')}
+                                    alt={details.title || details.name}
+                                    className="w-full h-full object-cover"
+                                />
+                            ) : (
+                                <div className="w-full h-full flex items-center justify-center bg-white/5">
+                                    <span className="text-white/20">No Image</span>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Details Side - Scrollable */}
+                        <div className="flex-1 flex flex-col overflow-y-auto relative w-full">
+                            {/* Mobile Poster - Scrolls with content */}
+                            <div className="w-full aspect-2/3 relative md:hidden shrink-0 bg-surface-dark block">
+                                {details.poster_path ? (
+                                    <img
+                                        src={tmdb.getImageUrl(details.poster_path, 'w500')}
+                                        alt={details.title || details.name}
+                                        className="w-full h-full object-cover absolute inset-0"
+                                    />
+                                ) : (
+                                    <div className="w-full h-full flex items-center justify-center bg-white/5 absolute inset-0">
+                                        <span className="text-white/20">No Image</span>
+                                    </div>
+                                )}
+                                <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-[#12141c] to-transparent h-48"></div>
+                            </div>
+
+                            <div className="p-6 md:p-10 flex flex-col flex-1">
+                                {/* Title & Metadata */}
+                                <div className="space-y-4">
+                                    <h2 className="text-3xl md:text-5xl font-black text-white tracking-tight leading-tight">
+                                        {details.title || details.name}
+                                    </h2>
+
+                                    <div className="flex flex-wrap items-center gap-4 text-sm font-medium text-text-secondary">
+                                        <div className="flex items-center gap-1.5 text-amber-500 bg-amber-500/10 px-2 py-1 rounded-md">
+                                            <Star className="w-4 h-4 fill-amber-500" />
+                                            <span className="text-white font-bold">{details.vote_average?.toFixed(1)}</span>
+                                        </div>
+                                        <div className="flex items-center gap-1.5 bg-white/5 px-2 py-1 rounded-md">
+                                            <Calendar className="w-4 h-4" />
+                                            <span>{(details.release_date || details.first_air_date || '').split('-')[0]}</span>
+                                        </div>
+                                        {(details.runtime || details.episode_run_time?.[0]) && (
+                                            <div className="flex items-center gap-1.5 bg-white/5 px-2 py-1 rounded-md">
+                                                <Clock className="w-4 h-4" />
+                                                <span>
+                                                    {details.runtime ? `${Math.floor(details.runtime / 60)}h ${details.runtime % 60}m` : `${details.episode_run_time?.[0]}m / ep`}
+                                                </span>
+                                            </div>
+                                        )}
+                                        <span className="uppercase tracking-wider text-[10px] bg-primary/20 text-primary px-2 py-1 rounded-md font-black">
+                                            {titleData.media_type}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {/* Genres */}
+                                <div className="flex flex-wrap gap-2 mt-6">
+                                    {details.genres?.map(genre => (
+                                        <span key={genre.id} className="text-xs font-bold text-white/70 bg-white/5 border border-white/10 px-3 py-1.5 rounded-lg">
+                                            {genre.name}
+                                        </span>
+                                    ))}
+                                </div>
+
+                                {/* Overview */}
+                                <div className="mt-8 space-y-2">
+                                    <h3 className="text-sm font-bold text-white uppercase tracking-widest">Overview</h3>
+                                    <p className="text-text-secondary leading-relaxed text-sm md:text-base">
+                                        {details.overview || "No overview available."}
+                                    </p>
+                                </div>
+
+                                {/* Cast Snippet */}
+                                {details.credits?.cast?.length > 0 && (
+                                    <div className="mt-8 space-y-3">
+                                        <h3 className="text-sm font-bold text-white uppercase tracking-widest">Top Cast</h3>
+                                        <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
+                                            {details.credits.cast.slice(0, 5).map(actor => (
+                                                <div key={actor.id} className="shrink-0 w-20 space-y-2">
+                                                    <div className="w-20 h-20 rounded-full bg-white/5 overflow-hidden border border-white/10">
+                                                        {actor.profile_path ? (
+                                                            <img
+                                                                src={tmdb.getImageUrl(actor.profile_path, 'w185')}
+                                                                alt={actor.name}
+                                                                className="w-full h-full object-cover"
+                                                            />
+                                                        ) : (
+                                                            <div className="w-full h-full flex items-center justify-center text-white/20 text-xs text-center p-2">No Photo</div>
+                                                        )}
+                                                    </div>
+                                                    <p className="text-[10px] font-bold text-white text-center leading-tight truncate">{actor.name}</p>
+                                                    <p className="text-[9px] text-text-secondary text-center leading-tight truncate">{actor.character}</p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Actions Footer */}
+                                <div className="mt-auto pt-8 flex flex-col gap-6">
+                                    <div className="flex flex-col sm:flex-row gap-4">
+                                        {user ? (
+                                            <>
+                                                {/* Plan to Watch (Main Action) */}
+                                                <button
+                                                    onClick={() => handleStatusClick('plan_to_watch')}
+                                                    disabled={addingId === titleData.id}
+                                                    className={`flex-2 flex items-center justify-center gap-3 rounded-2xl px-8 py-5 text-base font-black transition-all shadow-xl hover:scale-[1.02] active:scale-[0.98] ${userStatus === 'plan_to_watch' || addingId === titleData.id
+                                                        ? 'bg-green-500 text-white shadow-green-500/20'
+                                                        : 'bg-primary text-white shadow-primary/30 hover:bg-primary-dark'
+                                                        }`}
+                                                >
+                                                    {userStatus === 'plan_to_watch' || addingId === titleData.id ? (
+                                                        <Check className="w-6 h-6 animate-in zoom-in" />
+                                                    ) : (
+                                                        <Plus className="w-6 h-6" />
+                                                    )}
+                                                    <span>{userStatus === 'plan_to_watch' || addingId === titleData.id ? 'In Watchlist' : 'Add to Watchlist'}</span>
+                                                </button>
+
+                                                {/* Watched Action */}
+                                                <button
+                                                    onClick={() => handleStatusClick('watched')}
+                                                    disabled={addingId === titleData.id}
+                                                    title="Mark as Watched"
+                                                    className={`flex-1 flex items-center justify-center gap-2 rounded-2xl border px-6 py-5 text-sm font-bold transition-all active:scale-[0.95] ${userStatus === 'watched'
+                                                        ? 'bg-green-500/20 text-green-500 border-green-500/50 hover:bg-green-500/30 font-black'
+                                                        : 'bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-green-400 hover:border-green-400/30'
+                                                        }`}
+                                                >
+                                                    <Check className="w-5 h-5" />
+                                                    <span className="sm:hidden lg:inline">{userStatus === 'watched' ? 'Watched' : 'Watched'}</span>
+                                                </button>
+
+                                                {/* Favorite Action */}
+                                                <button
+                                                    onClick={() => handleStatusClick('favorite')}
+                                                    disabled={addingId === titleData.id}
+                                                    title="Add to Favorites"
+                                                    className={`flex-1 flex items-center justify-center gap-2 rounded-2xl border px-6 py-5 text-sm font-bold transition-all active:scale-[0.95] ${userStatus === 'favorite'
+                                                        ? 'bg-pink-500/20 text-pink-500 border-pink-500/50 hover:bg-pink-500/30 font-black'
+                                                        : 'bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-pink-500 hover:border-pink-500/30'
+                                                        }`}
+                                                >
+                                                    <Star className="w-5 h-5" />
+                                                    <span className="sm:hidden lg:inline">{userStatus === 'favorite' ? 'Favorited' : 'Favorite'}</span>
+                                                </button>
+
+                                                {/* Custom Lists Dropdown Trigger */}
+                                                <div className="relative flex-1" ref={listMenuRef}>
+                                                    <button
+                                                        onClick={() => setShowListMenu(!showListMenu)}
+                                                        className={`w-full flex items-center justify-center gap-2 rounded-2xl border px-6 py-5 text-sm font-bold transition-all active:scale-[0.95] ${selectedLists.length > 0
+                                                            ? 'bg-primary/20 text-primary border-primary/50 hover:bg-primary/30'
+                                                            : 'bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-primary hover:border-primary/30'
+                                                            }`}
+                                                    >
+                                                        <List className="w-5 h-5" />
+                                                        <span className="sm:hidden lg:inline">{selectedLists.length > 0 ? `${selectedLists.length} Lists` : 'Add to List'}</span>
+                                                        <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${showListMenu ? 'rotate-180' : ''}`} />
+                                                    </button>
+
+                                                    {/* Dropdown Menu */}
+                                                    {showListMenu && (
+                                                        <div className="absolute bottom-full mb-3 right-0 w-64 bg-surface-dark border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-500 flex flex-col animate-in slide-in-from-bottom-2 fade-in duration-200">
+                                                            <div className="p-3 border-b border-white/10 bg-black/20">
+                                                                <form onSubmit={handleCreateList} className="flex items-center gap-2">
+                                                                    <input
+                                                                        type="text"
+                                                                        placeholder="New list name..."
+                                                                        value={newListName}
+                                                                        onChange={(e) => setNewListName(e.target.value)}
+                                                                        className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50 focus:bg-white/10 transition-all"
+                                                                    />
+                                                                    <button
+                                                                        type="submit"
+                                                                        disabled={!newListName.trim() || isCreatingList}
+                                                                        className="p-2 bg-primary text-white rounded-lg hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                                                                    >
+                                                                        {isCreatingList ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                                                                    </button>
+                                                                </form>
+                                                            </div>
+                                                            <div className="max-h-48 overflow-y-auto w-full">
+                                                                {customLists.length === 0 ? (
+                                                                    <div className="p-4 text-center text-sm text-white/40 italic">No custom lists yet</div>
+                                                                ) : (
+                                                                    customLists.map(list => {
+                                                                        const isSelected = selectedLists.includes(list.id);
+                                                                        return (
+                                                                            <button
+                                                                                key={list.id}
+                                                                                disabled={isListActionLoading}
+                                                                                onClick={() => toggleListMembership(list.id)}
+                                                                                className="w-full flex items-center justify-between p-3 text-sm hover:bg-white/5 transition-colors text-left"
+                                                                            >
+                                                                                <span className={`truncate font-medium ${isSelected ? 'text-primary' : 'text-white'}`}>{list.name}</span>
+                                                                                <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${isSelected ? 'bg-primary border-primary' : 'border-white/30'}`}>
+                                                                                    {isSelected && <Check className="w-3 h-3 text-white" />}
+                                                                                </div>
+                                                                            </button>
+                                                                        )
+                                                                    })
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </>
+                                        ) : (
+                                            <div className="flex-1 flex items-center justify-center gap-3 rounded-2xl bg-white/5 border border-white/10 px-8 py-6 text-base font-black text-text-secondary/60 italic">
+                                                <X className="w-5 h-5" />
+                                                <span>Sign in to manage your collection</span>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <div className="flex items-center justify-between border-t border-white/5 pt-6">
+                                        {details.videos?.results?.find(v => v.type === 'Trailer' && v.site === 'YouTube') ? (
+                                            <a
+                                                href={`https://www.youtube.com/watch?v=${details.videos.results.find(v => v.type === 'Trailer' && v.site === 'YouTube').key}`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="group flex items-center gap-3 text-sm font-black text-text-secondary hover:text-white transition-all"
+                                            >
+                                                <div className="flex items-center justify-center w-10 h-10 rounded-full bg-red-600/10 group-hover:bg-red-600/20 transition-all">
+                                                    <Play className="w-5 h-5 fill-red-600 text-red-600" />
+                                                </div>
+                                                <span>Watch Official Trailer</span>
+                                            </a>
+                                        ) : (
+                                            <div className="text-sm font-bold text-text-secondary/40 italic">No trailer available</div>
+                                        )}
+
+                                        <div className="hidden sm:flex items-center gap-4 text-text-secondary/40 text-[10px] font-black uppercase tracking-widest">
+                                            <span>Studio: {details.production_companies?.[0]?.name || 'N/A'}</span>
+                                            <span className="w-1 h-1 rounded-full bg-white/10"></span>
+                                            <span>Language: {details.original_language?.toUpperCase()}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}

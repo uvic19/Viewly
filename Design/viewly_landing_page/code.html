@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Viewly - Collaborative Entertainment Manager</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#2b6cee",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#101622",
+                    },
+                    fontFamily: {
+                        display: ["Manrope", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.25rem",
+                        lg: "0.5rem",
+                        xl: "0.75rem",
+                        full: "9999px",
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 antialiased overflow-x-hidden">
+<div class="relative flex min-h-screen w-full flex-col group/design-root">
+<div class="layout-container flex h-full grow flex-col">
+<!-- Header -->
+<header class="sticky top-0 z-50 w-full border-b border-slate-200 dark:border-slate-800 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md">
+<div class="mx-auto max-w-[960px] flex items-center justify-between px-4 py-3 sm:px-10">
+<div class="flex items-center gap-4 text-slate-900 dark:text-white">
+<div class="size-8 flex items-center justify-center rounded bg-primary/20 text-primary">
+<span class="material-symbols-outlined">play_arrow</span>
+</div>
+<h2 class="text-lg font-bold leading-tight tracking-tight">Viewly</h2>
+</div>
+<div class="flex items-center gap-8">
+<nav class="hidden md:flex items-center gap-9">
+<a class="text-sm font-medium leading-normal text-slate-600 hover:text-primary dark:text-slate-300 dark:hover:text-primary transition-colors" href="#">Features</a>
+<a class="text-sm font-medium leading-normal text-slate-600 hover:text-primary dark:text-slate-300 dark:hover:text-primary transition-colors" href="#">Pricing</a>
+<a class="text-sm font-medium leading-normal text-slate-600 hover:text-primary dark:text-slate-300 dark:hover:text-primary transition-colors" href="#">About</a>
+</nav>
+<div class="flex gap-3">
+<button class="flex h-9 cursor-pointer items-center justify-center rounded-lg px-4 bg-transparent border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white text-sm font-bold transition-colors">
+                                Log In
+                            </button>
+<button class="flex h-9 cursor-pointer items-center justify-center rounded-lg px-4 bg-primary hover:bg-blue-600 text-white text-sm font-bold transition-colors shadow-lg shadow-primary/25">
+                                Get Started
+                            </button>
+</div>
+</div>
+</div>
+</header>
+<main class="flex-1">
+<div class="mx-auto max-w-[960px] flex flex-col">
+<!-- Hero Section -->
+<div class="@container px-4 py-8 md:px-10 md:py-12">
+<div class="relative overflow-hidden rounded-xl bg-slate-900">
+<!-- Background Image with Overlay -->
+<div class="absolute inset-0 bg-cover bg-center opacity-60 mix-blend-overlay" data-alt="Dark abstract movie theater background" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAbn5DX0tUb5NvXBxkVYmwMR10GLRKM9xC9F5hPsxYAd4MOdapoACT7MdP0TRjaT_JK_A1YDMRvE4xEH6cq9-2lYtr4YgixREDs0KpXHq9zrEtAWJm0J_BqA2labVMne5y6R9zvYG2JDYWljJIyYxXDfDmWPFlIY1VbZ_frebTOR1KTuNSNMwaILI8bxZuJWS4LXF3l08Ql59-OOb_uhzIMJMyspHr24NGe2BcqPDg0dBB5bQnEXEU2xmE7oB0FvkjHNxjuzBaRmgs");'>
+</div>
+<div class="absolute inset-0 bg-gradient-to-t from-background-dark via-background-dark/50 to-transparent"></div>
+<div class="relative flex min-h-[480px] flex-col items-center justify-center gap-8 px-4 py-16 text-center md:px-12">
+<div class="flex flex-col gap-4 max-w-2xl">
+<div class="mx-auto inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary backdrop-blur-sm">
+<span class="mr-1 flex h-2 w-2 relative">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+</span>
+                                        v2.0 is now live
+                                    </div>
+<h1 class="text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl md:text-6xl">
+                                        From 30 options to <br/><span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-300">1 confident choice</span>
+</h1>
+<h2 class="text-lg font-medium text-slate-300 sm:text-xl">
+                                        Stop scrolling, start watching. Track, collaborate, and decide on your next movie night instantly.
+                                    </h2>
+</div>
+<div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+<button class="flex h-12 w-full sm:w-auto min-w-[160px] cursor-pointer items-center justify-center rounded-lg bg-primary px-6 text-base font-bold text-white transition-all hover:bg-blue-600 hover:scale-105 shadow-xl shadow-primary/20">
+                                        Get Started Free
+                                    </button>
+<button class="flex h-12 w-full sm:w-auto min-w-[160px] cursor-pointer items-center justify-center rounded-lg bg-white/10 px-6 text-base font-bold text-white backdrop-blur-sm transition-all hover:bg-white/20 border border-white/10">
+<span class="material-symbols-outlined mr-2 text-[20px]">play_circle</span>
+                                        Watch Demo
+                                    </button>
+</div>
+</div>
+</div>
+</div>
+<!-- App UI Preview / Value Prop -->
+<div class="px-4 py-10 md:px-10">
+<div class="relative rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
+<div class="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 px-4 py-3">
+<div class="flex gap-1.5">
+<div class="h-3 w-3 rounded-full bg-red-400/80"></div>
+<div class="h-3 w-3 rounded-full bg-amber-400/80"></div>
+<div class="h-3 w-3 rounded-full bg-green-400/80"></div>
+</div>
+<div class="mx-auto h-6 w-1/3 min-w-[200px] rounded-md bg-slate-200 dark:bg-slate-800"></div>
+</div>
+<div class="p-6 md:p-10 grid gap-8 md:grid-cols-3">
+<!-- Skeleton UI 1 -->
+<div class="space-y-3 opacity-50 hover:opacity-100 transition-opacity duration-500">
+<div class="h-32 w-full rounded-lg bg-slate-200 dark:bg-slate-800 animate-pulse"></div>
+<div class="h-4 w-3/4 rounded bg-slate-200 dark:bg-slate-800"></div>
+<div class="h-3 w-1/2 rounded bg-slate-200 dark:bg-slate-800"></div>
+</div>
+<!-- Skeleton UI 2 -->
+<div class="space-y-3">
+<div class="relative h-40 w-full rounded-lg bg-slate-800 overflow-hidden group cursor-pointer border border-primary/20 shadow-lg shadow-primary/10">
+<div class="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent"></div>
+<div class="absolute bottom-3 left-3 right-3">
+<div class="h-5 w-2/3 rounded bg-white/20 backdrop-blur mb-2"></div>
+<div class="flex gap-2">
+<div class="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold ring-2 ring-background-dark">JD</div>
+<div class="h-8 w-8 rounded-full bg-purple-500 flex items-center justify-center text-white text-xs font-bold ring-2 ring-background-dark">AM</div>
+<div class="h-8 w-8 rounded-full bg-slate-700 flex items-center justify-center text-white text-xs ring-2 ring-background-dark">+3</div>
+</div>
+</div>
+</div>
+<div class="text-center mt-2">
+<p class="text-sm font-bold text-primary">Active Session</p>
+</div>
+</div>
+<!-- Skeleton UI 3 -->
+<div class="space-y-3 opacity-50 hover:opacity-100 transition-opacity duration-500">
+<div class="h-32 w-full rounded-lg bg-slate-200 dark:bg-slate-800 animate-pulse"></div>
+<div class="h-4 w-3/4 rounded bg-slate-200 dark:bg-slate-800"></div>
+<div class="h-3 w-1/2 rounded bg-slate-200 dark:bg-slate-800"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Features Section -->
+<div class="flex flex-col gap-10 px-4 py-16 md:px-10">
+<div class="flex flex-col gap-4 text-center md:text-left">
+<h2 class="text-3xl font-black leading-tight tracking-tight sm:text-4xl text-slate-900 dark:text-white max-w-[720px]">
+                                Your Entertainment Hub
+                            </h2>
+<p class="text-base font-normal leading-normal text-slate-600 dark:text-slate-400 max-w-[720px]">
+                                Designed for speed and decision-making clarity. Everything you need to go from "what should we watch?" to "pass the popcorn."
+                            </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Feature 1 -->
+<div class="group flex flex-col gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 transition-all hover:border-primary/50 hover:shadow-lg dark:hover:shadow-primary/5">
+<div class="aspect-video w-full overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800 relative">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Modern minimalist movie poster grid" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBa0FgtXZedZq7uxto91NbWMgpokkxArHAPRc6rbbV65s7FrGkrnM0z84XAiq2ynE8oVCV-LT_2Qlifv9bHHo1owX1O57eoUXOR9ULn7SzjsxMVYfPiQqa8JWv5RdAt5yCe-mUpqfSgN4fRVuyHJRigs9vi16ii_1YuFypM5rMQjE2M23AnS8zQodCBJxLEChtpX0gIPg2lWeX4-yxl2nKlHZSQXCeeARNOChGnLq1NJ6iYaxzzvCqeletVXRyoNmDH-ClxKfdZnzo");'></div>
+<div class="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors"></div>
+<div class="absolute bottom-3 left-3 bg-white/10 backdrop-blur-md p-2 rounded text-white">
+<span class="material-symbols-outlined">list</span>
+</div>
+</div>
+<div>
+<h3 class="text-lg font-bold text-slate-900 dark:text-white">Personal Watchlists</h3>
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                                        Keep track of everything you want to see across Netflix, Hulu, HBO, and more in one unified place.
+                                    </p>
+</div>
+</div>
+<!-- Feature 2 -->
+<div class="group flex flex-col gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 transition-all hover:border-primary/50 hover:shadow-lg dark:hover:shadow-primary/5">
+<div class="aspect-video w-full overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800 relative">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Friends watching TV together on a couch" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuA6NLweCoDJry6aSOZAzxm6ol2FfexUInIOjHsPWRq_UmU6ZC61O5Tch9jD4sDdgHJWoCnhdzIFKes_tqgtTeDJYgjO4DC1mYtxfS_pmziSVcJCF6LuPD6qL_U6HLqG9_1YlYg8n3fsM0lRHievVOtazRQZOPhD9QJaLpjOWsySta00YdXTqrWsa7ahY1LM0r-tnWDECU_nW-FafdlBcFsCDasYMkFRn_KBjei0a_70sXTsxxXcPJLu6XIKT2wforyArRmxf0SrpD8");'></div>
+<div class="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors"></div>
+<div class="absolute bottom-3 left-3 bg-white/10 backdrop-blur-md p-2 rounded text-white">
+<span class="material-symbols-outlined">group</span>
+</div>
+</div>
+<div>
+<h3 class="text-lg font-bold text-slate-900 dark:text-white">Collaborative Rooms</h3>
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                                        Invite friends and family to a dedicated room. Swipe right to like, left to pass, and find your match.
+                                    </p>
+</div>
+</div>
+<!-- Feature 3 -->
+<div class="group flex flex-col gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 transition-all hover:border-primary/50 hover:shadow-lg dark:hover:shadow-primary/5">
+<div class="aspect-video w-full overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800 relative">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Abstract colorful glitch art representing algorithm" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuC6ZH2Y_tef6JfSchDr0mwOUexALNNIRNgU_to6qnGyalSGarJDfFBk4HSHcCmybO3drre8a32qm6-9KePDvdL80M6oahYCnnOKm4IIQnGQeqGjvl285fvcjiOya3ijL5HxoGALpI7KyYF9MykS1DXqKxdUeCJ69zPSrEWvkiWK8FAr2BE9GCAwxBej_bag5qTR_PUaqxC5X0uafAbPpLdYV6JxnlqNzs60I0aePPKks0RIYRNPUCIXb9QV6RPdfLh8H2191i4wduc");'></div>
+<div class="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors"></div>
+<div class="absolute bottom-3 left-3 bg-white/10 backdrop-blur-md p-2 rounded text-white">
+<span class="material-symbols-outlined">casino</span>
+</div>
+</div>
+<div>
+<h3 class="text-lg font-bold text-slate-900 dark:text-white">Smart Random Picker</h3>
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                                        Can't decide? Let our smart algorithm pick a winner based on your group's combined taste profile.
+                                    </p>
+</div>
+</div>
+</div>
+</div>
+<!-- CTA Section -->
+<div class="px-4 py-12 md:px-10">
+<div class="relative overflow-hidden rounded-2xl bg-primary px-6 py-16 text-center shadow-2xl md:px-12 md:py-20">
+<!-- Background Pattern -->
+<div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 24px 24px;"></div>
+<div class="relative z-10 flex flex-col items-center gap-6">
+<h2 class="max-w-2xl text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl">
+                                    Ready to stop scrolling?
+                                </h2>
+<p class="max-w-xl text-lg text-blue-100">
+                                    Join Viewly today and make movie night easy again. No credit card required.
+                                </p>
+<button class="mt-4 flex h-12 min-w-[200px] cursor-pointer items-center justify-center rounded-lg bg-white px-8 text-base font-bold text-primary transition-transform hover:scale-105 hover:bg-slate-50 shadow-lg">
+                                    Get Started for Free
+                                </button>
+</div>
+</div>
+</div>
+<!-- Footer -->
+<footer class="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark">
+<div class="mx-auto flex max-w-[960px] flex-col gap-8 px-4 py-10 md:px-10">
+<div class="flex flex-col items-center justify-between gap-6 md:flex-row">
+<div class="flex items-center gap-2 text-slate-900 dark:text-white">
+<span class="material-symbols-outlined text-primary">play_arrow</span>
+<span class="font-bold">Viewly</span>
+</div>
+<div class="flex flex-wrap items-center justify-center gap-6 md:justify-end">
+<a class="text-sm font-medium text-slate-600 hover:text-primary dark:text-slate-400 dark:hover:text-primary" href="#">Privacy Policy</a>
+<a class="text-sm font-medium text-slate-600 hover:text-primary dark:text-slate-400 dark:hover:text-primary" href="#">Terms of Service</a>
+<a class="text-sm font-medium text-slate-600 hover:text-primary dark:text-slate-400 dark:hover:text-primary" href="#">Contact Us</a>
+</div>
+</div>
+<div class="flex flex-col-reverse items-center justify-between gap-6 md:flex-row border-t border-slate-200 dark:border-slate-800 pt-8">
+<p class="text-sm text-slate-500 dark:text-slate-500">© 2024 Viewly. All rights reserved.</p>
+<div class="flex gap-4">
+<a class="text-slate-400 hover:text-primary transition-colors" href="#">
+<span class="sr-only">Twitter</span>
+<svg fill="currentColor" height="20" viewbox="0 0 256 256" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M247.39,68.94A8,8,0,0,0,240,64H209.57A48.66,48.66,0,0,0,168.1,40a46.91,46.91,0,0,0-33.75,13.7A47.9,47.9,0,0,0,120,88v6.09C79.74,83.47,46.81,50.72,46.46,50.37a8,8,0,0,0-13.65,4.92c-4.31,47.79,9.57,79.77,22,98.18a110.93,110.93,0,0,0,21.88,24.2c-15.23,17.53-39.21,26.74-39.47,26.84a8,8,0,0,0-3.85,11.93c.75,1.12,3.75,5.05,11.08,8.72C53.51,229.7,65.48,232,80,232c70.67,0,129.72-54.42,135.75-124.44l29.91-29.9A8,8,0,0,0,247.39,68.94Zm-45,29.41a8,8,0,0,0-2.32,5.14C196,166.58,143.28,216,80,216c-10.56,0-18-1.4-23.22-3.08,11.51-6.25,27.56-17,37.88-32.48A8,8,0,0,0,92,169.08c-.47-.27-43.91-26.34-44-96,16,13,45.25,33.17,78.67,38.79A8,8,0,0,0,136,104V88a32,32,0,0,1,9.6-22.92A30.94,30.94,0,0,1,167.9,56c12.66.16,24.49,7.88,29.44,19.21A8,8,0,0,0,204.67,80h16Z"></path></svg>
+</a>
+<a class="text-slate-400 hover:text-primary transition-colors" href="#">
+<span class="sr-only">Instagram</span>
+<svg fill="currentColor" height="20" viewbox="0 0 256 256" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160ZM176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24Zm40,152a40,40,0,0,1-40,40H80a40,40,0,0,1-40-40V80A40,40,0,0,1,80,40h96a40,40,0,0,1,40,40ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"></path></svg>
+</a>
+</div>
+</div>
+</div>
+</footer>
+</div>
+</main>
+</div>
+</div>
+</body></html>
