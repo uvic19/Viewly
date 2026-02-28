@@ -130,6 +130,27 @@ export const tmdb = {
         return data.results.filter(item => !item.genre_ids?.includes(10766));
     },
 
+    async discover(type = 'movie', params = {}) {
+        if (!TMDB_API_KEY) throw new Error('TMDB API Key is missing');
+        const queryParams = new URLSearchParams({
+            api_key: TMDB_API_KEY,
+            include_adult: 'false',
+            include_video: 'false',
+            ...params
+        });
+        const response = await fetch(`${BASE_URL}/discover/${type}?${queryParams.toString()}`);
+        if (!response.ok) throw new Error(`Failed to discover ${type} from TMDB`);
+        const data = await response.json();
+        return {
+            // Remove the genre filter from discover so we don't accidentally filter out too much content.
+            // Some API integrations rely on genre filtering but since the user wants *everything* from TMDB,
+            // we will bypass the 10766 (Soap) restriction specifically for the Explore page.
+            results: data.results,
+            total_pages: data.total_pages,
+            total_results: data.total_results
+        };
+    },
+
     getImageUrl(path, size = TMDB_IMAGE_SIZES.POSTER) {
         if (!path) return '';
         if (path.startsWith('http')) return path;

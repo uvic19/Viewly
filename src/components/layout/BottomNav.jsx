@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Home, List, Users } from 'lucide-react';
+import { Home, List, Users, Compass } from 'lucide-react';
 
 export default function BottomNav() {
     return (
@@ -14,6 +14,14 @@ export default function BottomNav() {
                     <Home className="w-6 h-6" />
                     <span className="text-[10px] font-bold uppercase tracking-widest">Home</span>
                     <div className="absolute top-0 w-8 h-1 bg-primary rounded-full transition-all opacity-0 scale-x-0" />
+                </NavLink>
+
+                <NavLink
+                    to="/explore"
+                    className={({ isActive }) => `flex flex-col items-center justify-center gap-1 w-full h-full transition-all duration-300 ${isActive ? 'text-primary' : 'text-text-secondary hover:text-white'}`}
+                >
+                    <Compass className="w-6 h-6" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest">Explore</span>
                 </NavLink>
 
                 <NavLink

@@ -44,6 +44,12 @@ export default function Navbar() {
                             Home
                         </NavLink>
                         <NavLink
+                            to="/explore"
+                            className={({ isActive }) => `text-sm transition-all duration-300 hover:text-white hover:scale-110 ${isActive ? 'font-black text-white' : 'font-medium text-text-secondary'}`}
+                        >
+                            Explore
+                        </NavLink>
+                        <NavLink
                             to="/library"
                             className={({ isActive }) => `text-sm transition-all duration-300 hover:text-white hover:scale-110 ${isActive ? 'font-black text-white' : 'font-medium text-text-secondary'}`}
                         >
