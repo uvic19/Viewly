@@ -13,10 +13,14 @@ export default function PersonDetailsModal({ personData, isOpen, onClose, onMovi
             setIsLoading(true);
             try {
                 const data = await tmdb.getPersonCombinedCredits(personData.id);
-                // Sort by popularity and remove duplicates if any
+                // Sort by date (latest to oldest) and remove duplicates
                 const sortedCredits = data
                     .filter((v, i, a) => a.findIndex(t => t.id === v.id) === i)
-                    .sort((a, b) => b.popularity - a.popularity);
+                    .sort((a, b) => {
+                        const dateA = new Date(a.release_date || a.first_air_date || 0);
+                        const dateB = new Date(b.release_date || b.first_air_date || 0);
+                        return dateB - dateA; // Descending order: Newest first
+                    });
                 setCredits(sortedCredits);
             } catch (err) {
                 console.error('Failed to load person credits', err);

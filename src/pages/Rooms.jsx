@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Users, Search, Focus, Sparkles, Star, ThumbsUp, X, Check, Play, Copy, ExternalLink, Trash2, LayoutGrid, MessageSquare, RotateCcw, ChevronLeft, Loader2, LogOut } from 'lucide-react';
+import { Plus, Users, Search, Focus, Sparkles, Star, ThumbsUp, X, Check, Play, Copy, ExternalLink, Trash2, LayoutGrid, MessageSquare, RotateCcw, ChevronLeft, Loader2, LogOut, Film } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { tmdb, TMDB_IMAGE_SIZES } from '../lib/tmdb';
@@ -29,6 +29,7 @@ export default function Rooms() {
     const [searchQuery, setSearchQuery] = useState('');
     const [searchResults, setSearchResults] = useState([]);
     const [isSearching, setIsSearching] = useState(false);
+    const [isSearchFuzzy, setIsSearchFuzzy] = useState(false);
     const [copied, setCopied] = useState(false);
 
     useEffect(() => {
@@ -267,10 +268,12 @@ export default function Rooms() {
         try {
             const data = await tmdb.searchTitles(query);
             // Limit to 4 results
-            setSearchResults(data.slice(0, 4));
+            setSearchResults(data.results.slice(0, 4));
+            setIsSearchFuzzy(data.isFuzzy || false);
         } catch (error) {
             console.error('Error searching:', error);
             setSearchResults([]);
+            setIsSearchFuzzy(false);
         } finally {
             setIsSearching(false);
         }
@@ -664,6 +667,12 @@ export default function Rooms() {
                         {/* Suggestion Dropdown */}
                         {searchQuery && searchResults.length > 0 && !isSearching && (
                             <div className="absolute top-full left-0 right-0 mt-2 bg-surface-dark/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden">
+                                {isSearchFuzzy && (
+                                    <div className="px-4 py-2 text-[10px] font-black uppercase tracking-widest text-primary/70 bg-primary/5 flex items-center gap-2 border-b border-white/5">
+                                        <Sparkles className="w-3.5 h-3.5" />
+                                        <span>Did you mean?</span>
+                                    </div>
+                                )}
                                 {searchResults.map((item) => (
                                     <div
                                         key={item.id}
@@ -672,8 +681,8 @@ export default function Rooms() {
                                     >
                                         <div className="flex items-center gap-3">
                                             <div className="w-10 h-14 shrink-0 rounded overflow-hidden bg-white/5 flex items-center justify-center">
-                                                {item.poster_path ? (
-                                                    <img src={`https://image.tmdb.org/t/p/w92${item.poster_path}`} alt={item.title || item.name} className="w-full h-full object-cover" />
+                                                {item.poster_path || item.profile_path ? (
+                                                    <img src={`https://image.tmdb.org/t/p/w92${item.poster_path || item.profile_path}`} alt={item.title || item.name} className="w-full h-full object-cover" />
                                                 ) : <Film className="w-4 h-4 text-white/30" />}
                                             </div>
                                             <div>

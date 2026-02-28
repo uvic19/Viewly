@@ -269,6 +269,17 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
                                                 </span>
                                             </div>
                                         )}
+                                        {details.number_of_episodes && (
+                                            <div className="flex items-center gap-1.5 bg-white/5 px-2 py-1 rounded-md">
+                                                <List className="w-4 h-4" />
+                                                <span>{details.number_of_episodes} Episodes</span>
+                                            </div>
+                                        )}
+                                        {details.number_of_seasons && (
+                                            <div className="flex items-center gap-1.5 bg-white/5 px-2 py-1 rounded-md">
+                                                <span>{details.number_of_seasons} {details.number_of_seasons === 1 ? 'Season' : 'Seasons'}</span>
+                                            </div>
+                                        )}
                                         <span className="uppercase tracking-wider text-[10px] bg-primary/20 text-primary px-2 py-1 rounded-md font-black">
                                             {titleData.media_type}
                                         </span>

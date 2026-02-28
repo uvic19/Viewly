@@ -110,9 +110,9 @@ export default function SearchBar({ onSelect }) {
                                     className="flex items-center gap-4 p-3 hover:bg-white/5 transition-colors cursor-pointer group"
                                 >
                                     <div className="w-12 h-16 shrink-0 rounded-lg overflow-hidden bg-white/5">
-                                        {item.poster_path ? (
+                                        {item.poster_path || item.profile_path ? (
                                             <img
-                                                src={tmdb.getImageUrl(item.poster_path, 'w92')}
+                                                src={tmdb.getImageUrl(item.poster_path || item.profile_path, 'w92')}
                                                 alt={item.title || item.name}
                                                 className="w-full h-full object-cover"
                                             />
