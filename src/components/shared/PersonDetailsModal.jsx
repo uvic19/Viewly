@@ -1,10 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { X, Star, Calendar, Loader2, Film, Tv, Play } from 'lucide-react';
 import { tmdb, TMDB_IMAGE_SIZES } from '../../lib/tmdb';
+import { useAuth } from '../../context/AuthContext';
+import { supabase } from '../../lib/supabase';
+import { BookmarkCheck } from 'lucide-react';
 
 export default function PersonDetailsModal({ personData, isOpen, onClose, onMovieSelect }) {
+    const { user } = useAuth();
     const [credits, setCredits] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [userTmdbIds, setUserTmdbIds] = useState(new Set());
 
     useEffect(() => {
         if (!isOpen || !personData) return;
@@ -29,12 +34,31 @@ export default function PersonDetailsModal({ personData, isOpen, onClose, onMovi
             }
         };
 
+        const fetchUserWatchlist = async () => {
+            if (!user) return;
+            try {
+                const { data } = await supabase
+                    .from('user_titles')
+                    .select('status, titles!inner(tmdb_id)')
+                    .eq('user_id', user.id)
+                    .in('status', ['plan_to_watch', 'watched', 'favorite']);
+
+                if (data) {
+                    const ids = new Set(data.map(d => d.titles.tmdb_id));
+                    setUserTmdbIds(ids);
+                }
+            } catch (e) {
+                console.error('Failed to get user watchlist for person modal:', e);
+            }
+        };
+
         fetchPersonCredits();
+        fetchUserWatchlist();
 
         // Prevent body scroll
         document.body.style.overflow = 'hidden';
         return () => document.body.style.overflow = 'unset';
-    }, [isOpen, personData]);
+    }, [isOpen, personData, user]);
 
     if (!isOpen || !personData) return null;
 
@@ -97,49 +121,56 @@ export default function PersonDetailsModal({ personData, isOpen, onClose, onMovi
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-2 xs:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-                                    {credits.map((item) => (
-                                        <div
-                                            key={item.id}
-                                            onClick={() => {
-                                                onMovieSelect(item);
-                                                // We don't necessarily close this modal to allow back navigation if we implemented it, 
-                                                // but for the sake of simplicity, we'll let the parent handle it.
-                                            }}
-                                            className="group cursor-pointer space-y-3"
-                                        >
-                                            <div className="relative aspect-2/3 rounded-xl overflow-hidden bg-surface-dark shadow-lg transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-primary/20">
-                                                {item.poster_path ? (
-                                                    <img
-                                                        src={tmdb.getImageUrl(item.poster_path, 'w342')}
-                                                        alt={item.title || item.name}
-                                                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                                                    />
-                                                ) : (
-                                                    <div className="w-full h-full flex items-center justify-center bg-white/5 text-white/10 italic text-[10px]">No Poster</div>
-                                                )}
-                                                <div className="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3">
-                                                    <div className="flex items-center gap-1.5 text-amber-500">
-                                                        <Star className="w-3 h-3 fill-amber-500" />
-                                                        <span className="text-[10px] font-black text-white">{item.vote_average?.toFixed(1) || 'N/A'}</span>
+                                    {credits.map((item) => {
+                                        const inWatchlist = userTmdbIds.has(item.id);
+                                        return (
+                                            <div
+                                                key={item.id}
+                                                onClick={() => {
+                                                    onMovieSelect(item);
+                                                }}
+                                                className="group cursor-pointer space-y-3"
+                                            >
+                                                <div className={`relative aspect-2/3 rounded-xl overflow-hidden bg-surface-dark shadow-lg transition-all duration-500 group-hover:-translate-y-2 ${inWatchlist ? 'ring-2 ring-primary shadow-primary/30' : 'group-hover:shadow-primary/20'}`}>
+                                                    {inWatchlist && (
+                                                        <div className="absolute top-2 right-2 bg-primary text-white text-[9px] font-bold px-2 py-0.5 rounded-full z-10 shadow-lg flex items-center gap-1 border border-white/20 uppercase tracking-widest">
+                                                            <BookmarkCheck className="w-3 h-3" />
+                                                            In List
+                                                        </div>
+                                                    )}
+                                                    {item.poster_path ? (
+                                                        <img
+                                                            src={tmdb.getImageUrl(item.poster_path, 'w342')}
+                                                            alt={item.title || item.name}
+                                                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                                                        />
+                                                    ) : (
+                                                        <div className="w-full h-full flex items-center justify-center bg-white/5 text-white/10 italic text-[10px]">No Poster</div>
+                                                    )}
+                                                    <div className="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3">
+                                                        <div className="flex items-center gap-1.5 text-amber-500">
+                                                            <Star className="w-3 h-3 fill-amber-500" />
+                                                            <span className="text-[10px] font-black text-white">{item.vote_average?.toFixed(1) || 'N/A'}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="space-y-0.5">
+                                                    <h4 className="text-[11px] font-black text-white uppercase italic leading-tight line-clamp-1 group-hover:text-primary transition-colors">
+                                                        {item.title || item.name}
+                                                    </h4>
+                                                    <div className="flex items-center gap-2 text-[9px] font-bold text-text-secondary uppercase">
+                                                        <span>{item.media_type === 'movie' ? 'Movie' : 'TV'}</span>
+                                                        {(item.release_date || item.first_air_date) && (
+                                                            <>
+                                                                <span className="w-1 h-1 rounded-full bg-white/10"></span>
+                                                                <span>{(item.release_date || item.first_air_date).split('-')[0]}</span>
+                                                            </>
+                                                        )}
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div className="space-y-0.5">
-                                                <h4 className="text-[11px] font-black text-white uppercase italic leading-tight line-clamp-1 group-hover:text-primary transition-colors">
-                                                    {item.title || item.name}
-                                                </h4>
-                                                <div className="flex items-center gap-2 text-[9px] font-bold text-text-secondary uppercase">
-                                                    <span>{item.media_type === 'movie' ? 'Movie' : 'TV'}</span>
-                                                    {(item.release_date || item.first_air_date) && (
-                                                        <>
-                                                            <span className="w-1 h-1 rounded-full bg-white/10"></span>
-                                                            <span>{(item.release_date || item.first_air_date).split('-')[0]}</span>
-                                                        </>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
+                                        )
+                                    })}
                                 </div>
                             )}
                         </div>

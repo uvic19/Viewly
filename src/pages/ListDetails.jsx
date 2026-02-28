@@ -22,6 +22,7 @@ export default function ListDetails() {
     const [isLoading, setIsLoading] = useState(true)
     const [viewMode, setViewMode] = useState('grid')
     const [searchQuery, setSearchQuery] = useState('')
+    const [sortBy, setSortBy] = useState('date_desc')
 
     const isDefault = Object.keys(DEFAULT_COLLECTIONS).includes(id)
     const defaultInfo = isDefault ? DEFAULT_COLLECTIONS[id] : null
@@ -136,11 +137,36 @@ export default function ListDetails() {
     }
 
     const filteredTitles = useMemo(() => {
-        if (!searchQuery.trim()) return titles;
-        return titles.filter(item =>
-            item.titles.title.toLowerCase().includes(searchQuery.toLowerCase())
-        )
-    }, [titles, searchQuery])
+        let result = [...titles];
+
+        // Search
+        if (searchQuery.trim()) {
+            result = result.filter(item =>
+                item.titles.title.toLowerCase().includes(searchQuery.toLowerCase())
+            );
+        }
+
+        // Sort
+        result.sort((a, b) => {
+            switch (sortBy) {
+                case 'title_asc':
+                    return a.titles.title.localeCompare(b.titles.title);
+                case 'title_desc':
+                    return b.titles.title.localeCompare(a.titles.title);
+                case 'year_desc':
+                    return (parseInt(b.titles.year) || 0) - (parseInt(a.titles.year) || 0);
+                case 'year_asc':
+                    return (parseInt(a.titles.year) || 0) - (parseInt(b.titles.year) || 0);
+                case 'date_asc':
+                    return new Date(a.created_at || 0) - new Date(b.created_at || 0);
+                case 'date_desc':
+                default:
+                    return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+            }
+        });
+
+        return result;
+    }, [titles, searchQuery, sortBy])
 
     if (!user) {
         return (
@@ -189,19 +215,39 @@ export default function ListDetails() {
                         className="w-full bg-white/5 border border-white/5 rounded-xl py-2.5 pl-10 pr-4 text-xs sm:text-sm text-white focus:outline-none focus:border-primary/50 transition-all font-medium"
                     />
                 </div>
-                <div className="flex items-center gap-2 bg-surface-dark p-1 rounded-xl border border-white/5 self-end sm:self-auto">
-                    <button
-                        onClick={() => setViewMode('grid')}
-                        className={`p-2 rounded-lg transition-all ${viewMode === 'grid' ? 'bg-primary text-white shadow-md' : 'text-text-secondary hover:text-white'}`}
-                    >
-                        <Grid className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </button>
-                    <button
-                        onClick={() => setViewMode('list')}
-                        className={`p-2 rounded-lg transition-all ${viewMode === 'list' ? 'bg-primary text-white shadow-md' : 'text-text-secondary hover:text-white'}`}
-                    >
-                        <ListIcon className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </button>
+                <div className="flex items-center gap-3 self-end sm:self-auto">
+                    <div className="relative">
+                        <select
+                            value={sortBy}
+                            onChange={(e) => setSortBy(e.target.value)}
+                            className="bg-surface-dark border border-white/10 rounded-xl py-2 pl-4 pr-8 text-xs sm:text-sm text-text-secondary hover:text-white focus:outline-none focus:border-primary/50 transition-all font-medium appearance-none cursor-pointer"
+                        >
+                            <option value="date_desc">Recently Added</option>
+                            <option value="date_asc">Oldest Added</option>
+                            <option value="title_asc">Title (A-Z)</option>
+                            <option value="title_desc">Title (Z-A)</option>
+                            <option value="year_desc">Year (Newest)</option>
+                            <option value="year_asc">Year (Oldest)</option>
+                        </select>
+                        <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-white/40 text-[10px]">
+                            ▼
+                        </div>
+                    </div>
+
+                    <div className="flex items-center gap-1 bg-surface-dark p-1 rounded-xl border border-white/5">
+                        <button
+                            onClick={() => setViewMode('grid')}
+                            className={`p-2 rounded-lg transition-all ${viewMode === 'grid' ? 'bg-primary text-white shadow-md' : 'text-text-secondary hover:text-white'}`}
+                        >
+                            <Grid className="w-4 h-4 sm:w-5 sm:h-5" />
+                        </button>
+                        <button
+                            onClick={() => setViewMode('list')}
+                            className={`p-2 rounded-lg transition-all ${viewMode === 'list' ? 'bg-primary text-white shadow-md' : 'text-text-secondary hover:text-white'}`}
+                        >
+                            <ListIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+                        </button>
+                    </div>
                 </div>
             </div>
 

@@ -102,7 +102,8 @@ export default function SearchBar({ onSelect }) {
                                 <div
                                     key={item.id}
                                     onClick={() => {
-                                        openModal(item);
+                                        // Ensure media_type is explicitly preserved or set
+                                        openModal({ ...item, media_type: item.media_type || (item.profile_path ? 'person' : (item.title ? 'movie' : 'tv')) });
                                         setIsOpen(false);
                                         setQuery('');
                                         if (onSelect) onSelect();

@@ -8,6 +8,8 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
     const [details, setDetails] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [userStatus, setUserStatus] = useState(null);
+    const [rating, setRating] = useState(0);
+    const [notes, setNotes] = useState('');
 
     // Custom Lists state
     const [customLists, setCustomLists] = useState([]);
@@ -119,6 +121,8 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
     useEffect(() => {
         if (!isOpen || !titleData) {
             setUserStatus(null);
+            setRating(0);
+            setNotes('');
             return;
         }
 
@@ -132,15 +136,19 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
                 if (user) {
                     const { data: utData } = await supabase
                         .from('user_titles')
-                        .select('status, titles!inner(tmdb_id)')
+                        .select('status, rating, notes, titles!inner(tmdb_id)')
                         .eq('user_id', user.id)
                         .eq('titles.tmdb_id', titleData.id)
                         .single();
 
                     if (utData) {
                         setUserStatus(utData.status);
+                        setRating(utData.rating || 0);
+                        setNotes(utData.notes || '');
                     } else {
                         setUserStatus(null);
+                        setRating(0);
+                        setNotes('');
                     }
 
                     // Fetch custom lists
@@ -186,7 +194,27 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
         return () => document.body.style.overflow = 'unset';
     }, [isOpen, titleData, user]);
 
+    const saveRatingReview = async (newRating, newNotes) => {
+        setRating(newRating);
+        setNotes(newNotes);
+
+        if (!user) return;
+        try {
+            const internalTitleId = await ensureTitleExists();
+            await supabase
+                .from('user_titles')
+                .update({ rating: newRating, notes: newNotes })
+                .eq('user_id', user.id)
+                .eq('title_id', internalTitleId);
+        } catch (err) {
+            console.error('Failed to save rating/notes:', err);
+        }
+    };
+
     if (!isOpen || !titleData) return null;
+
+    const providerData = details?.['watch/providers']?.results?.IN || details?.['watch/providers']?.results?.US;
+    const providers = providerData?.flatrate || providerData?.rent || providerData?.buy || [];
 
     return (
         <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-8 bg-black/95">
@@ -229,23 +257,23 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
 
                         {/* Details Side - Scrollable */}
                         <div className="flex-1 flex flex-col overflow-y-auto relative w-full">
-                            {/* Mobile Poster - Scrolls with content */}
-                            <div className="w-full aspect-2/3 relative md:hidden shrink-0 bg-surface-dark block">
-                                {details.poster_path ? (
+                            {/* Mobile Header - Scrolls with content */}
+                            <div className="w-full aspect-video md:aspect-21/9 relative md:hidden shrink-0 bg-surface-dark block">
+                                {(details.backdrop_path || details.poster_path) ? (
                                     <img
-                                        src={tmdb.getImageUrl(details.poster_path, 'w500')}
+                                        src={tmdb.getImageUrl(details.backdrop_path || details.poster_path, 'w780')}
                                         alt={details.title || details.name}
-                                        className="w-full h-full object-cover absolute inset-0"
+                                        className="w-full h-full object-cover object-top absolute inset-0"
                                     />
                                 ) : (
                                     <div className="w-full h-full flex items-center justify-center bg-white/5 absolute inset-0">
                                         <span className="text-white/20">No Image</span>
                                     </div>
                                 )}
-                                <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-[#12141c] to-transparent h-48"></div>
+                                <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-[#12141c] via-[#12141c]/60 to-transparent h-20"></div>
                             </div>
 
-                            <div className="p-6 md:p-10 flex flex-col flex-1">
+                            <div className="p-4 sm:p-6 md:p-10 flex flex-col flex-1">
                                 {/* Title & Metadata */}
                                 <div className="space-y-4">
                                     <h2 className="text-2xl md:text-5xl font-black text-white tracking-tight leading-tight">
@@ -294,6 +322,19 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
                                         </span>
                                     ))}
                                 </div>
+
+                                {/* Where to Watch */}
+                                {providers.length > 0 && (
+                                    <div className="mt-6 flex flex-wrap gap-3 items-center">
+                                        <span className="text-xs font-bold text-text-secondary uppercase tracking-widest mr-2">Streaming On:</span>
+                                        {providers.slice(0, 5).map(p => (
+                                            <div key={p.provider_id} className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-2 py-1.5 cursor-pointer hover:bg-white/10 transition-colors" title={p.provider_name}>
+                                                <img src={tmdb.getImageUrl(p.logo_path, 'w185')} alt={p.provider_name} className="w-5 h-5 rounded" />
+                                                <span className="text-[11px] font-bold text-white">{p.provider_name}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
 
                                 {/* Overview */}
                                 <div className="mt-8 space-y-2">
@@ -454,6 +495,34 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
                                             </div>
                                         )}
                                     </div>
+
+                                    {/* Personal Rating & Mini-Review Box */}
+                                    {userStatus === 'watched' && (
+                                        <div className="mt-4 p-5 bg-white/5 border border-white/10 rounded-2xl space-y-4 animate-in fade-in slide-in-from-top-4 duration-300">
+                                            <div className="flex items-center justify-between">
+                                                <h4 className="text-sm font-bold text-white uppercase tracking-widest flex items-center gap-2">
+                                                    <Star className="w-4 h-4 fill-primary text-primary" />
+                                                    Rate & Review (Optional)
+                                                </h4>
+                                                <div className="flex gap-1">
+                                                    {[1, 2, 3, 4, 5].map(star => (
+                                                        <Star
+                                                            key={star}
+                                                            className={`w-6 h-6 cursor-pointer transition-all hover:scale-110 active:scale-90 ${star <= rating ? 'fill-amber-500 text-amber-500' : 'text-white/20 hover:text-amber-500/50'}`}
+                                                            onClick={() => saveRatingReview(star, notes)}
+                                                        />
+                                                    ))}
+                                                </div>
+                                            </div>
+                                            <textarea
+                                                placeholder="What did you think? Leave a mini-review to share with your friends..."
+                                                value={notes}
+                                                onChange={(e) => setNotes(e.target.value)}
+                                                onBlur={(e) => saveRatingReview(rating, e.target.value)}
+                                                className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50 transition-all resize-none min-h-[80px]"
+                                            />
+                                        </div>
+                                    )}
 
                                     <div className="flex items-center justify-between border-t border-white/5 pt-6">
                                         {details.videos?.results?.find(v => v.type === 'Trailer' && v.site === 'YouTube') ? (

@@ -11,11 +11,28 @@ import BottomNav from './components/layout/BottomNav'
 import { AuthProvider } from './context/AuthContext'
 import { ModalProvider, useModal } from './context/ModalContext'
 import MovieDetailsModal from './components/shared/MovieDetailsModal'
+import PersonDetailsModal from './components/shared/PersonDetailsModal'
 
 function ModalRoot() {
-  const { isModalOpen, selectedMovie, closeModal, handleAddTitle, handleRemoveTitle, addingId, user } = useModal();
+  const { isModalOpen, selectedMovie, closeModal, handleAddTitle, handleRemoveTitle, addingId, user, openModal } = useModal();
 
   if (!isModalOpen && !selectedMovie) return null;
+
+  if (selectedMovie?.media_type === 'person') {
+    return (
+      <PersonDetailsModal
+        isOpen={isModalOpen}
+        onClose={closeModal}
+        personData={selectedMovie}
+        onMovieSelect={(movie) => {
+          closeModal();
+          setTimeout(() => {
+            openModal(movie);
+          }, 300);
+        }}
+      />
+    );
+  }
 
   return (
     <MovieDetailsModal

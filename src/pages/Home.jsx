@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Sparkles, Shuffle, SlidersHorizontal, ArrowRight, Play, RotateCcw, BookmarkCheck, Star, TrendingUp, ThumbsUp, MessageCircle, Film, Clapperboard, Flame, ChevronLeft, ChevronRight, Check } from 'lucide-react'
+import { Sparkles, Shuffle, SlidersHorizontal, ArrowRight, Play, RotateCcw, BookmarkCheck, Star, TrendingUp, ThumbsUp, MessageCircle, Film, Clapperboard, Flame, ChevronLeft, ChevronRight, Check, BookOpen, Dices } from 'lucide-react'
+import JudgeByParaModal from '../components/shared/JudgeByParaModal'
+import MovieRouletteModal from '../components/shared/MovieRouletteModal'
 import { useModal } from '../context/ModalContext'
 import { useAuth } from '../context/AuthContext'
 import { tmdb, TMDB_IMAGE_SIZES } from '../lib/tmdb'
@@ -111,6 +113,8 @@ export default function Home() {
     const { openModal, handleAddTitle, addingId } = useModal();
     const { user } = useAuth();
 
+    const [isJudgeParaOpen, setIsJudgeParaOpen] = useState(false);
+    const [isRouletteOpen, setIsRouletteOpen] = useState(false);
     const [heroMovie, setHeroMovie] = useState(null);
     const [lists, setLists] = useState({
         trending: [],
@@ -219,6 +223,9 @@ export default function Home() {
 
     return (
         <div className="w-full pb-20">
+            <JudgeByParaModal isOpen={isJudgeParaOpen} onClose={() => setIsJudgeParaOpen(false)} />
+            <MovieRouletteModal isOpen={isRouletteOpen} onClose={() => setIsRouletteOpen(false)} />
+
             {/* Hero Section */}
             <div className="w-full relative mb-12">
                 <div className="relative overflow-hidden bg-surface-dark w-full shadow-2xl min-h-[70vh]">
@@ -252,24 +259,94 @@ export default function Home() {
                                         {heroMovie.overview}
                                     </p>
                                 </div>
-                                <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                                <div className="flex flex-col sm:flex-row flex-wrap gap-4 w-full md:w-auto">
                                     <button
                                         onClick={() => openModal(heroMovie)}
-                                        className="group flex-1 sm:flex-none flex items-center justify-center gap-3 rounded-2xl bg-white px-8 py-4 text-lg font-black text-background-dark shadow-2xl shadow-white/5 transition-all hover:bg-slate-200 hover:scale-[1.02] active:scale-[0.98]">
+                                        className="group flex-1 sm:flex-none flex items-center justify-center gap-3 rounded-2xl bg-white px-10 py-4 text-lg font-black text-background-dark shadow-2xl shadow-white/5 transition-all hover:bg-slate-200 hover:scale-[1.02] active:scale-[0.98]">
                                         <Play className="w-6 h-6 fill-background-dark" />
                                         Watch Details
-                                    </button>
-                                    <button
-                                        onClick={handleHeroRandomPick}
-                                        className="group flex-1 sm:flex-none flex items-center justify-center gap-3 rounded-2xl bg-white/5 backdrop-blur-md px-8 py-4 text-lg font-black text-white transition-all hover:bg-white/10 hover:text-primary border border-white/10"
-                                    >
-                                        <Shuffle className="w-6 h-6 group-hover:rotate-180 transition-transform duration-500" />
-                                        Random Pick
                                     </button>
                                 </div>
                             </div>
                         </>
                     ) : null}
+                </div>
+            </div>
+
+            {/* USP Features Section */}
+            <div className="px-6 md:px-10 lg:px-16 mb-16">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {/* Judge By Para USP */}
+                    <div
+                        onClick={() => setIsJudgeParaOpen(true)}
+                        className="group relative overflow-hidden rounded-3xl bg-surface-dark border border-white/5 p-8 sm:p-10 cursor-pointer hover:-translate-y-1 transition-all duration-500 shadow-xl flex flex-col items-start justify-between min-h-[250px]"
+                    >
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/10 transition-colors duration-500"></div>
+
+                        <div className="space-y-4 relative z-10 w-full">
+                            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 text-primary mb-6 group-hover:scale-110 transition-transform duration-500">
+                                <BookOpen className="w-7 h-7" />
+                            </div>
+                            <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight group-hover:text-primary transition-colors">Judge By Para</h3>
+                            <p className="text-text-secondary font-medium leading-relaxed max-w-sm">
+                                Don't judge a movie by its cover. Read a random description and discover hidden gems.
+                            </p>
+                        </div>
+
+                        <div className="mt-8 flex items-center gap-2 text-sm font-bold text-white group-hover:text-primary transition-colors uppercase tracking-widest relative z-10">
+                            Try it now <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform" />
+                        </div>
+                    </div>
+
+                    {/* List Roulette USP */}
+                    <div
+                        onClick={() => {
+                            if (user) {
+                                setIsRouletteOpen(true);
+                            } else {
+                                alert("Please sign in to use the List Roulette.");
+                            }
+                        }}
+                        className="group relative overflow-hidden rounded-3xl bg-surface-dark border border-white/5 p-8 sm:p-10 cursor-pointer hover:-translate-y-1 transition-all duration-500 shadow-xl flex flex-col items-start justify-between min-h-[250px]"
+                    >
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/10 transition-colors duration-500"></div>
+
+                        <div className="space-y-4 relative z-10 w-full">
+                            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 text-primary mb-6 group-hover:scale-110 transition-transform duration-500">
+                                <Dices className="w-7 h-7" />
+                            </div>
+                            <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight group-hover:text-primary transition-colors">List Roulette</h3>
+                            <p className="text-text-secondary font-medium leading-relaxed max-w-sm">
+                                Got too many movies in your watchlist? Let our algorithm pick the perfect one for you based on its weight.
+                            </p>
+                        </div>
+
+                        <div className="mt-8 flex items-center gap-2 text-sm font-bold text-white group-hover:text-primary transition-colors uppercase tracking-widest relative z-10">
+                            Pick from List <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform" />
+                        </div>
+                    </div>
+
+                    {/* Give Random USP */}
+                    <div
+                        onClick={handleHeroRandomPick}
+                        className="group relative overflow-hidden rounded-3xl bg-surface-dark border border-white/5 p-8 sm:p-10 cursor-pointer hover:-translate-y-1 transition-all duration-500 shadow-xl flex flex-col items-start justify-between min-h-[250px]"
+                    >
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/10 transition-colors duration-500"></div>
+
+                        <div className="space-y-4 relative z-10 w-full">
+                            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 text-primary mb-6 group-hover:scale-110 transition-transform duration-500">
+                                <Shuffle className="w-7 h-7" />
+                            </div>
+                            <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight group-hover:text-primary transition-colors">Give Random</h3>
+                            <p className="text-text-secondary font-medium leading-relaxed max-w-sm">
+                                Feeling adventurous? We'll instantly fetch a highly-rated movie out of thin air from the trending ones globally.
+                            </p>
+                        </div>
+
+                        <div className="mt-8 flex items-center gap-2 text-sm font-bold text-white group-hover:text-primary transition-colors uppercase tracking-widest relative z-10">
+                            Surprise me <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform" />
+                        </div>
+                    </div>
                 </div>
             </div>
 
