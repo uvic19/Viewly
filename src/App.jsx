@@ -4,7 +4,9 @@ import Login from './pages/Login'
 import Library from './pages/Library'
 import ListDetails from './pages/ListDetails'
 import Rooms from './pages/Rooms'
+import Search from './pages/Search'
 import Navbar from './components/layout/Navbar'
+import BottomNav from './components/layout/BottomNav'
 import { AuthProvider } from './context/AuthContext'
 import { ModalProvider, useModal } from './context/ModalContext'
 import MovieDetailsModal from './components/shared/MovieDetailsModal'
@@ -31,16 +33,18 @@ function AppContent() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-50 font-sans selection:bg-indigo-500/30">
       <Navbar />
-      <main className="w-full">
+      <main className="w-full pb-20 lg:pb-0">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/library" element={<Library />} />
           <Route path="/library/:id" element={<ListDetails />} />
           <Route path="/rooms" element={<Rooms />} />
+          <Route path="/search" element={<Search />} />
         </Routes>
       </main>
 
+      <BottomNav />
       <ModalRoot />
     </div>
   );

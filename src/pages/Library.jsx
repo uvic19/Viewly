@@ -99,11 +99,10 @@ export default function Library() {
 
                 <button
                     onClick={() => setIsRouletteOpen(true)}
-                    className="group relative overflow-hidden rounded-2xl bg-primary/10 hover:bg-primary border border-primary/30 hover:border-primary px-6 py-4 shadow-[0_0_20px_rgba(var(--color-primary-rgb),0.1)] hover:shadow-primary/30 transition-all hover:-translate-y-1 active:scale-95 flex items-center gap-3 w-full sm:w-auto mt-4 sm:mt-0"
+                    className="group relative overflow-hidden rounded-2xl bg-primary/10 hover:bg-primary border border-primary/30 hover:border-primary px-5 py-3 sm:px-6 sm:py-4 shadow-primary/10 hover:shadow-primary/30 transition-all hover:-translate-y-1 flex items-center justify-center gap-3 w-full sm:w-auto"
                 >
-                    <div className="absolute inset-0 w-full h-full bg-linear-to-r from-transparent via-white/10 to-transparent -translate-x-[150%] animate-[shimmer_2s_infinite] group-hover:hidden"></div>
-                    <Dices className="w-6 h-6 text-primary group-hover:text-white transition-colors" />
-                    <span className="font-black text-primary group-hover:text-white transition-colors text-lg tracking-wide uppercase">Random Movie</span>
+                    <Dices className="w-5 h-5 sm:w-6 sm:h-6 text-primary group-hover:text-white transition-colors" />
+                    <span className="font-black text-primary group-hover:text-white transition-colors text-base sm:text-lg tracking-wide uppercase">Random Pick</span>
                 </button>
             </div>
 
@@ -146,12 +145,12 @@ export default function Library() {
                             placeholder="New list name..."
                             value={newListName}
                             onChange={(e) => setNewListName(e.target.value)}
-                            className="bg-surface-dark border border-white/10 rounded-xl px-4 py-2.5 text-sm font-medium text-white placeholder:text-white/40 focus:outline-none focus:border-primary/50 focus:bg-white/5 transition-all w-full sm:w-64"
+                            className="bg-surface-dark border border-white/10 rounded-xl px-4 py-2.5 text-sm font-medium text-white placeholder:text-white/40 focus:outline-none focus:border-primary/50 focus:bg-white/5 transition-all flex-1 sm:w-64"
                         />
                         <button
                             type="submit"
                             disabled={!newListName.trim() || isCreatingList}
-                            className="flex items-center justify-center bg-primary hover:bg-primary/80 text-white rounded-xl p-2.5 transition-colors disabled:opacity-50"
+                            className="flex items-center justify-center bg-primary hover:bg-primary/80 text-white rounded-xl p-2.5 transition-colors disabled:opacity-50 shrink-0"
                         >
                             <Plus className="w-5 h-5" />
                         </button>

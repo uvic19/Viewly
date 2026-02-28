@@ -21,9 +21,9 @@ const MovieRow = ({ title, icon: Icon, movies, onOpen, onAdd, onWatched, addingI
 
     return (
         <section className="space-y-4 relative group/row">
-            <div className="flex items-center justify-between px-4 md:px-10">
+            <div className="flex items-center justify-between px-6 md:px-10 lg:px-16">
                 <div className="flex items-center gap-3">
-                    <h2 className="text-2xl font-black tracking-tight text-white uppercase italic">{title}</h2>
+                    <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white uppercase italic">{title}</h2>
                     {subtitle && (
                         <span className="rounded bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary border border-primary/20">
                             {subtitle}
@@ -35,20 +35,20 @@ const MovieRow = ({ title, icon: Icon, movies, onOpen, onAdd, onWatched, addingI
             {/* Left Scroll Button */}
             <button
                 onClick={() => scroll('left')}
-                className="absolute left-0 top-[60%] -translate-y-[50%] -translate-x-4 z-40 h-full max-h-[250px] w-12 items-center justify-center bg-black/50 opacity-0 transition-all duration-500 hover:bg-black/80 hover:text-white group-hover/row:translate-x-0 group-hover/row:opacity-100 hidden md:flex backdrop-blur-sm"
+                className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-40 h-12 w-12 items-center justify-center bg-black/60 rounded-full opacity-0 transition-all duration-500 hover:bg-primary hover:text-white group-hover/row:translate-x-4 group-hover/row:opacity-100 hidden md:flex backdrop-blur-md border border-white/10"
             >
-                <ChevronLeft className="w-8 h-8 text-white scale-110 transition-transform group-hover:scale-125" />
+                <ChevronLeft className="w-6 h-6 text-white" />
             </button>
 
             <div
                 ref={scrollRef}
-                className="flex gap-5 overflow-x-auto pb-6 px-4 md:px-10 snap-x scrollbar-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="flex gap-4 sm:gap-5 overflow-x-auto pb-6 px-6 md:px-10 lg:px-16 snap-x scrollbar-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
                 {movies.map((movie) => (
                     <div
                         key={movie.id}
                         onClick={() => onOpen({ ...movie, media_type: movie.media_type || (movie.title ? 'movie' : 'tv') })}
-                        className="group relative min-w-[220px] w-[220px] flex-none snap-start cursor-pointer"
+                        className="group relative min-w-[160px] w-[160px] sm:min-w-[220px] sm:w-[220px] flex-none snap-start cursor-pointer transition-transform duration-300 active:scale-95"
                     >
                         <div className="relative aspect-2/3 w-full overflow-hidden rounded-2xl bg-surface-dark shadow-lg transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-2xl group-hover:shadow-primary/20">
                             <img
@@ -99,9 +99,9 @@ const MovieRow = ({ title, icon: Icon, movies, onOpen, onAdd, onWatched, addingI
             {/* Right Scroll Button */}
             <button
                 onClick={() => scroll('right')}
-                className="absolute right-0 top-[60%] -translate-y-[50%] translate-x-4 z-40 h-full max-h-[250px] w-12 items-center justify-center bg-black/50 opacity-0 transition-all duration-500 hover:bg-black/80 hover:text-white group-hover/row:translate-x-0 group-hover/row:opacity-100 hidden md:flex backdrop-blur-sm"
+                className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-40 h-12 w-12 items-center justify-center bg-black/60 rounded-full opacity-0 transition-all duration-500 hover:bg-primary hover:text-white group-hover/row:-translate-x-4 group-hover/row:opacity-100 hidden md:flex backdrop-blur-md border border-white/10"
             >
-                <ChevronRight className="w-8 h-8 text-white scale-110 transition-transform group-hover:scale-125" />
+                <ChevronRight className="w-6 h-6 text-white" />
             </button>
         </section>
     );
@@ -238,30 +238,30 @@ export default function Home() {
                             <div className="absolute inset-0 bg-linear-to-r from-background-dark via-background-dark/90 to-transparent"></div>
                             <div className="absolute inset-0 bg-linear-to-t from-background-dark via-background-dark/20 to-transparent"></div>
 
-                            <div className="relative flex flex-col items-start justify-end gap-8 px-4 md:px-10 lg:px-16 py-16 md:py-24 h-full min-h-[70vh]">
+                            <div className="relative flex flex-col items-start justify-end gap-6 px-6 md:px-10 lg:px-16 py-12 md:py-24 h-full min-h-[70vh]">
                                 <div className="space-y-4 max-w-2xl">
                                     <div className="inline-flex w-fit items-center gap-2 rounded-xl bg-primary/20 px-3 py-1.5 text-xs font-black text-primary backdrop-blur-md border border-primary/20 uppercase tracking-widest">
                                         <Flame className="w-4 h-4 fill-primary" />
                                         <span>On Fire Today</span>
                                     </div>
-                                    <h1 className="text-5xl font-black leading-[1.1] tracking-tighter text-white md:text-6xl lg:text-8xl cursor-pointer hover:text-primary transition-all duration-300 drop-shadow-2xl"
+                                    <h1 className="text-4xl xs:text-5xl font-black leading-[1.1] tracking-tighter text-white md:text-6xl lg:text-8xl cursor-pointer hover:text-primary transition-all duration-300 drop-shadow-2xl"
                                         onClick={() => openModal(heroMovie)}>
                                         {heroMovie.title || heroMovie.name}
                                     </h1>
-                                    <p className="text-lg text-text-secondary/90 md:text-xl font-medium max-w-xl line-clamp-3 leading-relaxed">
+                                    <p className="text-base text-text-secondary/90 md:text-xl font-medium max-w-xl line-clamp-3 md:line-clamp-4 leading-relaxed">
                                         {heroMovie.overview}
                                     </p>
                                 </div>
-                                <div className="flex flex-wrap gap-5">
+                                <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
                                     <button
                                         onClick={() => openModal(heroMovie)}
-                                        className="group flex items-center gap-3 rounded-2xl bg-white px-8 py-4 text-lg font-black text-background-dark shadow-2xl shadow-white/5 transition-all hover:bg-slate-200 hover:scale-[1.02] active:scale-[0.98]">
+                                        className="group flex-1 sm:flex-none flex items-center justify-center gap-3 rounded-2xl bg-white px-8 py-4 text-lg font-black text-background-dark shadow-2xl shadow-white/5 transition-all hover:bg-slate-200 hover:scale-[1.02] active:scale-[0.98]">
                                         <Play className="w-6 h-6 fill-background-dark" />
                                         Watch Details
                                     </button>
                                     <button
                                         onClick={handleHeroRandomPick}
-                                        className="group flex items-center gap-3 rounded-2xl bg-white/5 backdrop-blur-md px-8 py-4 text-lg font-black text-white transition-all hover:bg-white/10 hover:text-primary border border-white/10"
+                                        className="group flex-1 sm:flex-none flex items-center justify-center gap-3 rounded-2xl bg-white/5 backdrop-blur-md px-8 py-4 text-lg font-black text-white transition-all hover:bg-white/10 hover:text-primary border border-white/10"
                                     >
                                         <Shuffle className="w-6 h-6 group-hover:rotate-180 transition-transform duration-500" />
                                         Random Pick

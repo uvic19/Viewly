@@ -162,16 +162,16 @@ export default function ListDetails() {
                     Back to My Lists
                 </button>
 
-                <div className="flex items-center gap-4">
-                    <div className={`w-16 h-16 rounded-2xl flex items-center justify-center bg-surface-dark border border-white/10 ${defaultInfo?.color || 'text-primary'}`}>
-                        <ListIconCmp className="w-8 h-8" />
+                <div className="flex items-center gap-4 sm:gap-6">
+                    <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center bg-surface-dark border border-white/10 shrink-0 ${defaultInfo?.color || 'text-primary'}`}>
+                        <ListIconCmp className="w-6 h-6 sm:w-8 sm:h-8" />
                     </div>
                     <div>
-                        <h1 className="text-4xl font-black tracking-tight text-white mb-2">
+                        <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white mb-1">
                             {isLoading ? 'Loading...' : listData?.name}
                         </h1>
-                        <p className="text-text-secondary font-medium">
-                            {titles.length} {titles.length === 1 ? 'item' : 'items'} in this list
+                        <p className="text-xs sm:text-sm text-text-secondary font-medium uppercase tracking-wider">
+                            {titles.length} {titles.length === 1 ? 'item' : 'items'}
                         </p>
                     </div>
                 </div>
@@ -186,21 +186,21 @@ export default function ListDetails() {
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder={`Search in ${listData?.name || 'list'}...`}
-                        className="w-full bg-white/5 border border-white/5 rounded-xl py-2.5 pl-10 pr-4 text-sm text-white focus:outline-none focus:border-primary/50 transition-all font-medium"
+                        className="w-full bg-white/5 border border-white/5 rounded-xl py-2.5 pl-10 pr-4 text-xs sm:text-sm text-white focus:outline-none focus:border-primary/50 transition-all font-medium"
                     />
                 </div>
-                <div className="flex items-center gap-2 bg-surface-dark p-1 rounded-xl border border-white/5">
+                <div className="flex items-center gap-2 bg-surface-dark p-1 rounded-xl border border-white/5 self-end sm:self-auto">
                     <button
                         onClick={() => setViewMode('grid')}
                         className={`p-2 rounded-lg transition-all ${viewMode === 'grid' ? 'bg-primary text-white shadow-md' : 'text-text-secondary hover:text-white'}`}
                     >
-                        <Grid className="w-5 h-5" />
+                        <Grid className="w-4 h-4 sm:w-5 sm:h-5" />
                     </button>
                     <button
                         onClick={() => setViewMode('list')}
                         className={`p-2 rounded-lg transition-all ${viewMode === 'list' ? 'bg-primary text-white shadow-md' : 'text-text-secondary hover:text-white'}`}
                     >
-                        <ListIcon className="w-5 h-5" />
+                        <ListIcon className="w-4 h-4 sm:w-5 sm:h-5" />
                     </button>
                 </div>
             </div>

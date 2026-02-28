@@ -1,16 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, Loader2, Plus, Check, Film } from 'lucide-react';
+import { Search, Loader2, Plus, Check, Film, Sparkles } from 'lucide-react';
 import { tmdb } from '../../lib/tmdb';
 import { useModal } from '../../context/ModalContext';
+import { useNavigate } from 'react-router-dom';
 
-export default function SearchBar() {
+export default function SearchBar({ onSelect }) {
     const [query, setQuery] = useState('');
     const [results, setResults] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
+    const [isFuzzy, setIsFuzzy] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
     const { openModal, handleAddTitle, addingId, user } = useModal();
     const searchRef = useRef(null);
     const debounceTimeout = useRef(null);
+    const navigate = useNavigate();
 
     // Close dropdown when clicking outside
     useEffect(() => {
@@ -34,12 +37,20 @@ export default function SearchBar() {
         setIsOpen(true);
         try {
             const data = await tmdb.searchTitles(searchQuery);
-            setResults(data.slice(0, 5)); // Limit to top 5 results
+            setResults(data.results.slice(0, 5)); // Limit to top 5 results
+            setIsFuzzy(data.isFuzzy);
         } catch (error) {
             console.error('Search error:', error);
             setResults([]);
         } finally {
             setIsLoading(false);
+        }
+    };
+
+    const handleSearchSubmit = (e) => {
+        if (e.key === 'Enter' && query.trim()) {
+            navigate(`/search?q=${encodeURIComponent(query.trim())}`);
+            setIsOpen(false);
         }
     };
 
@@ -57,15 +68,16 @@ export default function SearchBar() {
     };
 
     return (
-        <div className="relative flex-1 max-w-2xl ml-4" ref={searchRef}>
+        <div className="relative flex-1 w-full" ref={searchRef}>
             <div className="relative group w-full">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50 w-5 h-5 group-focus-within:text-primary transition-colors" />
                 <input
                     value={query}
                     onChange={handleInput}
+                    onKeyDown={handleSearchSubmit}
                     onFocus={() => { if (query) setIsOpen(true) }}
                     className="w-full rounded-full bg-white/5 border border-white/5 py-2 pl-10 pr-10 text-sm text-white placeholder-white/50 focus:border-primary/50 focus:bg-white/10 focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all cursor-text shadow-inner"
-                    placeholder="Search movies, shows..."
+                    placeholder="Search movies, shows, or people..."
                     type="text"
                 />
                 {isLoading && (
@@ -77,9 +89,15 @@ export default function SearchBar() {
 
             {/* Dropdown Results */}
             {isOpen && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-surface-dark/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-50">
+                <div className="absolute top-full left-0 right-0 sm:left-auto sm:right-0 sm:w-96 lg:w-[130%] mt-2 bg-surface-dark/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-200">
                     {results.length > 0 ? (
                         <div className="py-2">
+                            {isFuzzy && (
+                                <div className="px-4 py-2 text-[10px] font-black uppercase tracking-widest text-primary/70 bg-primary/5 flex items-center gap-2">
+                                    <Sparkles className="w-3 h-3" />
+                                    <span>Did you mean?</span>
+                                </div>
+                            )}
                             {results.map((item) => (
                                 <div
                                     key={item.id}
@@ -87,6 +105,7 @@ export default function SearchBar() {
                                         openModal(item);
                                         setIsOpen(false);
                                         setQuery('');
+                                        if (onSelect) onSelect();
                                     }}
                                     className="flex items-center gap-4 p-3 hover:bg-white/5 transition-colors cursor-pointer group"
                                 >
@@ -118,6 +137,15 @@ export default function SearchBar() {
                                     </div>
                                 </div>
                             ))}
+                            <button
+                                onClick={() => {
+                                    navigate(`/search?q=${encodeURIComponent(query.trim())}`);
+                                    setIsOpen(false);
+                                }}
+                                className="w-full p-3 text-center text-sm font-bold text-primary hover:bg-white/5 transition-colors border-t border-white/5"
+                            >
+                                View all results
+                            </button>
                         </div>
                     ) : query && !isLoading ? (
                         <div className="p-4 text-center text-sm text-text-secondary">

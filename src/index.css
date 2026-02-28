@@ -13,6 +13,8 @@
     --color-text-primary: #f6f6f8;
     --color-text-secondary: #a1a1aa;
     --color-border-color: #27272a;
+
+    --breakpoint-xs: 480px;
 }
 
 @layer base {
@@ -41,5 +43,26 @@
     html {
         scrollbar-width: thin;
         scrollbar-color: rgba(255, 255, 255, 0.15) rgba(0, 0, 0, 0.4);
+    }
+
+    /* Mobile adjustments */
+    @media (max-width: 768px) {
+        .scrollbar-none::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scrollbar-none {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    }
+
+    /* Safe Area Utils */
+    .pt-safe {
+        padding-top: env(safe-area-inset-top);
+    }
+
+    .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom);
     }
 }

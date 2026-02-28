@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Viewly</string>
+    <string name="title_activity_main">Viewly</string>
+    <string name="package_name">com.viewly.app</string>
+    <string name="custom_url_scheme">com.viewly.app</string>
+</resources>

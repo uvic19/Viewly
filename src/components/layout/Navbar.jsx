@@ -1,12 +1,13 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { Film, LogOut } from 'lucide-react'
+import { Film, LogOut, Search, X } from 'lucide-react'
 import SearchBar from './SearchBar'
 import { useAuth } from '../../context/AuthContext'
 
 export default function Navbar() {
     const { user, signOut } = useAuth()
     const [showProfileMenu, setShowProfileMenu] = useState(false)
+    const [isSearchOpen, setIsSearchOpen] = useState(false)
     const menuRef = useRef(null)
 
     useEffect(() => {
@@ -20,19 +21,21 @@ export default function Navbar() {
     }, [])
 
     return (
-        <nav className="sticky top-0 z-50 w-full border-b border-white/5 bg-background-dark/80 backdrop-blur-md">
-            <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-6">
-                <div className="flex items-center gap-8 flex-1">
+        <nav className="sticky top-0 z-50 w-full border-b border-white/5 bg-background-dark/80 backdrop-blur-md pt-safe">
+            <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-4 md:px-6">
+                <div className="flex items-center gap-4 md:gap-8 flex-1 min-w-0">
                     <Link className="flex items-center gap-2 transition-opacity hover:opacity-80 shrink-0" to="/">
                         <Film className="w-8 h-8 text-primary" strokeWidth={1} />
-                        <span className="text-xl font-bold text-white tracking-tight">Viewly</span>
+                        <span className="text-xl font-bold text-white tracking-tight hidden xs:block">Viewly</span>
                     </Link>
 
-                    <SearchBar />
+                    <div className="hidden sm:block flex-1 max-w-2xl">
+                        <SearchBar />
+                    </div>
                 </div>
 
-                <div className="flex items-center gap-8 ml-8">
-                    <div className="hidden md:flex items-center gap-8">
+                <div className="flex items-center gap-4 md:gap-8 ml-4">
+                    <div className="hidden lg:flex items-center gap-8">
                         <NavLink
                             to="/"
                             end
@@ -55,6 +58,15 @@ export default function Navbar() {
                     </div>
 
                     <div className="flex items-center gap-3">
+                        {/* Mobile Search Toggle */}
+                        <div className="sm:hidden">
+                            <button
+                                className="p-2 text-text-secondary hover:text-white transition-colors"
+                                onClick={() => setIsSearchOpen(!isSearchOpen)}
+                            >
+                                {isSearchOpen ? <X className="w-6 h-6 text-primary" /> : <Search className="w-6 h-6" />}
+                            </button>
+                        </div>
                         {user ? (
                             <div className="relative group cursor-pointer" ref={menuRef}>
                                 <div
@@ -89,6 +101,12 @@ export default function Navbar() {
                     </div>
                 </div>
             </div>
+            {/* Mobile Search Overlay */}
+            {isSearchOpen && (
+                <div className="fixed inset-x-0 top-16 z-140 bg-background-dark/95 backdrop-blur-xl border-b border-white/10 p-4 animate-in slide-in-from-top duration-300 sm:hidden">
+                    <SearchBar onSelect={() => setIsSearchOpen(false)} />
+                </div>
+            )}
         </nav>
     )
 }

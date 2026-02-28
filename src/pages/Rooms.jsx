@@ -393,14 +393,14 @@ export default function Rooms() {
                         </div>
                     ) : rooms.length > 0 ? (
                         <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                <h1 className="text-4xl font-black text-white tracking-tight italic uppercase">Your Rooms</h1>
-                                <div className="flex items-center gap-3">
-                                    <button onClick={() => { setShowJoinMenu(true); setShowCreateMenu(false) }} className="px-6 py-2.5 rounded-xl bg-surface-hover hover:bg-white/10 text-white font-bold transition-all border border-white/5">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                                <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight italic uppercase">Your Rooms</h1>
+                                <div className="grid grid-cols-2 sm:flex items-center gap-3">
+                                    <button onClick={() => { setShowJoinMenu(true); setShowCreateMenu(false) }} className="px-4 sm:px-6 py-3 rounded-xl bg-surface-hover hover:bg-white/10 text-white font-bold transition-all border border-white/5 text-sm sm:text-base">
                                         Join Code
                                     </button>
-                                    <button onClick={() => { setShowCreateMenu(true); setShowJoinMenu(false) }} className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-black transition-all shadow-lg flex items-center gap-2">
-                                        <Plus className="w-4 h-4" /> New
+                                    <button onClick={() => { setShowCreateMenu(true); setShowJoinMenu(false) }} className="px-4 sm:px-6 py-3 rounded-xl bg-primary hover:bg-primary-dark text-white font-black transition-all shadow-lg flex items-center justify-center gap-2 text-sm sm:text-base">
+                                        <Plus className="w-4 h-4" /> New Room
                                     </button>
                                 </div>
                             </div>
@@ -595,9 +595,9 @@ export default function Rooms() {
                                 <ChevronLeft className="w-5 h-5 text-white" />
                             </button>
                             <div>
-                                <h1 className="text-3xl font-black text-white italic uppercase tracking-tighter">{activeRoom.name}</h1>
-                                <div className="flex flex-wrap items-center gap-4 mt-2">
-                                    <div className="flex items-center gap-2 text-text-secondary text-sm font-medium">
+                                <h1 className="text-2xl sm:text-3xl font-black text-white italic uppercase tracking-tighter truncate">{activeRoom.name}</h1>
+                                <div className="flex flex-col xs:flex-row xs:items-center gap-3 xs:gap-6 mt-3">
+                                    <div className="flex items-center gap-2 text-text-secondary text-xs sm:text-sm font-medium">
                                         <Users className="w-4 h-4" />
                                         <span>Room code: </span>
                                         <button
@@ -610,30 +610,25 @@ export default function Rooms() {
                                     </div>
                                     {activeRoomMembers.length > 0 && (
                                         <div className="flex items-center">
-                                            <div className="flex -space-x-2 mr-2">
-                                                {activeRoomMembers.slice(0, 5).map((member) => (
+                                            <div className="flex -space-x-2 mr-3">
+                                                {activeRoomMembers.slice(0, 4).map((member) => (
                                                     <div
                                                         key={member.user_id}
-                                                        className="w-8 h-8 rounded-full border-2 border-surface-dark bg-white/10 overflow-hidden relative shrink-0"
+                                                        className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-surface-dark bg-white/10 overflow-hidden relative shrink-0"
                                                         title={member.profiles?.name || 'User'}
                                                     >
                                                         {member.profiles?.avatar_url ? (
                                                             <img src={member.profiles.avatar_url} alt="avatar" className="w-full h-full object-cover" />
                                                         ) : (
-                                                            <div className="w-full h-full flex items-center justify-center bg-primary text-white text-[10px] font-bold">
+                                                            <div className="w-full h-full flex items-center justify-center bg-primary text-white text-[9px] sm:text-[10px] font-bold">
                                                                 {(member.profiles?.name || 'U')[0].toUpperCase()}
-                                                            </div>
-                                                        )}
-                                                        {member.role === 'owner' && (
-                                                            <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-amber-500 rounded-full border border-surface-dark flex items-center justify-center">
-                                                                <Star className="w-2 h-2 text-white fill-white" />
                                                             </div>
                                                         )}
                                                     </div>
                                                 ))}
                                             </div>
-                                            {activeRoomMembers.length > 5 && (
-                                                <div className="text-xs text-text-secondary font-medium">+{activeRoomMembers.length - 5} more</div>
+                                            {activeRoomMembers.length > 4 && (
+                                                <div className="text-[10px] sm:text-xs text-text-secondary font-medium">+{activeRoomMembers.length - 4}</div>
                                             )}
                                         </div>
                                     )}
@@ -642,26 +637,26 @@ export default function Rooms() {
                         </div>
                         <button
                             onClick={(e) => handleLeaveRoom(e, activeRoom)}
-                            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 text-text-secondary hover:bg-red-500/20 hover:text-red-500 transition-all text-sm font-bold border border-white/5 hover:border-red-500/30"
+                            className="p-3 sm:px-4 sm:py-2 rounded-xl bg-white/5 text-text-secondary hover:bg-red-500/20 hover:text-red-500 transition-all text-xs sm:text-sm font-bold border border-white/5 hover:border-red-500/30 shrink-0"
                         >
                             <LogOut className="w-4 h-4" />
-                            {activeRoom.owner_id === user.id ? "Delete Room" : "Leave Room"}
+                            <span className="hidden sm:inline ml-2">{activeRoom.owner_id === user.id ? "Delete" : "Leave"}</span>
                         </button>
                     </div>
 
                     {/* Room Search / Suggest Bar */}
                     <div className="relative z-20 mb-10 w-full max-w-xl mx-auto">
-                        <div className="relative group w-full">
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40 w-5 h-5 group-focus-within:text-primary transition-colors" />
+                        <div className="relative group w-full px-2">
+                            <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-white/40 w-5 h-5 group-focus-within:text-primary transition-colors" />
                             <input
                                 value={searchQuery}
                                 onChange={(e) => handleSearch(e.target.value)}
-                                className="w-full rounded-2xl bg-surface-dark border border-white/10 py-4 pl-12 pr-12 text-base font-medium text-white placeholder-white/40 focus:border-primary focus:bg-white/5 focus:outline-none focus:ring-1 focus:ring-primary transition-all shadow-xl"
-                                placeholder="Search to suggest a movie or show..."
+                                className="w-full rounded-2xl bg-surface-dark border border-white/10 py-3.5 pl-12 pr-12 text-sm sm:text-base font-medium text-white placeholder-white/40 focus:border-primary focus:bg-white/5 focus:outline-none focus:ring-1 focus:ring-primary transition-all shadow-xl"
+                                placeholder="Suggest a movie or show..."
                                 type="text"
                             />
                             {isSearching && (
-                                <div className="absolute right-4 top-1/2 -translate-y-1/2">
+                                <div className="absolute right-6 top-1/2 -translate-y-1/2">
                                     <Loader2 className="w-5 h-5 text-primary animate-spin" />
                                 </div>
                             )}
@@ -731,16 +726,16 @@ export default function Rooms() {
                                                 <div className="text-xs font-medium text-text-secondary mt-1 uppercase tracking-widest">{title.year} • {title.type}</div>
                                             </div>
 
-                                            <div className="flex items-center justify-between mt-auto">
-                                                <div className="flex items-center gap-4">
-                                                    <div className="flex items-center gap-1">
+                                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mt-auto gap-4">
+                                                <div className="flex items-center gap-3 sm:gap-4 overflow-x-auto scrollbar-none w-full sm:w-auto pb-1 sm:pb-0">
+                                                    <div className="flex items-center">
                                                         {[1, 2, 3, 4, 5].map(star => (
                                                             <button
                                                                 key={star}
                                                                 onClick={() => handleRateTitle(title.room_title_id, star)}
-                                                                className={`p-0.5 transition-all hover:scale-125 ${star <= title.myRating ? 'text-amber-500' : 'text-white/20 hover:text-amber-500/50'}`}
+                                                                className={`p-1 transition-all active:scale-150 ${star <= title.myRating ? 'text-amber-500' : 'text-white/20 hover:text-amber-500/50'}`}
                                                             >
-                                                                <Star className={`w-5 h-5 ${star <= title.myRating ? 'fill-amber-500' : ''}`} />
+                                                                <Star className={`w-5 h-5 sm:w-5 sm:h-5 ${star <= title.myRating ? 'fill-amber-500' : ''}`} />
                                                             </button>
                                                         ))}
                                                     </div>

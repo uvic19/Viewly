@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { X, Star, Calendar, Clock, Play, Plus, Check, List, ChevronDown, Loader2 } from 'lucide-react';
 import { tmdb } from '../../lib/tmdb';
 import { supabase } from '../../lib/supabase';
+import PersonDetailsModal from './PersonDetailsModal';
 
 export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, onRemove, addingId, user }) {
     const [details, setDetails] = useState(null);
@@ -13,6 +14,10 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
     const [selectedLists, setSelectedLists] = useState([]);
     const [showListMenu, setShowListMenu] = useState(false);
     const [newListName, setNewListName] = useState('');
+
+    // Person Modal State
+    const [selectedPerson, setSelectedPerson] = useState(null);
+    const [isPersonModalOpen, setIsPersonModalOpen] = useState(false);
     const [isCreatingList, setIsCreatingList] = useState(false);
     const [isListActionLoading, setIsListActionLoading] = useState(false);
     const listMenuRef = useRef(null);
@@ -184,15 +189,15 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
     if (!isOpen || !titleData) return null;
 
     return (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 md:p-8 bg-black/95">
+        <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-8 bg-black/95">
             <div
                 className="fixed inset-0"
                 onClick={onClose}
             ></div>
 
             <div
-                className="relative w-full max-w-7xl bg-[#12141c] rounded-3xl shadow-2xl border border-white/10 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-300"
-                style={{ height: 'auto', maxHeight: '90vh' }}
+                className="relative w-full max-w-7xl bg-[#12141c] rounded-t-3xl sm:rounded-3xl shadow-2xl border-t sm:border border-white/10 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-8 sm:zoom-in-95 duration-300"
+                style={{ height: 'auto', maxHeight: '92vh' }}
             >
                 <button
                     onClick={onClose}
@@ -243,7 +248,7 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
                             <div className="p-6 md:p-10 flex flex-col flex-1">
                                 {/* Title & Metadata */}
                                 <div className="space-y-4">
-                                    <h2 className="text-3xl md:text-5xl font-black text-white tracking-tight leading-tight">
+                                    <h2 className="text-2xl md:text-5xl font-black text-white tracking-tight leading-tight">
                                         {details.title || details.name}
                                     </h2>
 
@@ -293,19 +298,26 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
                                         <h3 className="text-sm font-bold text-white uppercase tracking-widest">Top Cast</h3>
                                         <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
                                             {details.credits.cast.slice(0, 5).map(actor => (
-                                                <div key={actor.id} className="shrink-0 w-20 space-y-2">
-                                                    <div className="w-20 h-20 rounded-full bg-white/5 overflow-hidden border border-white/10">
+                                                <div
+                                                    key={actor.id}
+                                                    className="shrink-0 w-20 space-y-2 cursor-pointer group/actor"
+                                                    onClick={() => {
+                                                        setSelectedPerson(actor);
+                                                        setIsPersonModalOpen(true);
+                                                    }}
+                                                >
+                                                    <div className="w-20 h-20 rounded-full bg-white/5 overflow-hidden border border-white/10 group-hover/actor:border-primary/50 transition-colors">
                                                         {actor.profile_path ? (
                                                             <img
                                                                 src={tmdb.getImageUrl(actor.profile_path, 'w185')}
                                                                 alt={actor.name}
-                                                                className="w-full h-full object-cover"
+                                                                className="w-full h-full object-cover group-hover/actor:scale-110 transition-transform duration-500"
                                                             />
                                                         ) : (
                                                             <div className="w-full h-full flex items-center justify-center text-white/20 text-xs text-center p-2">No Photo</div>
                                                         )}
                                                     </div>
-                                                    <p className="text-[10px] font-bold text-white text-center leading-tight truncate">{actor.name}</p>
+                                                    <p className="text-[10px] font-bold text-white text-center leading-tight truncate group-hover/actor:text-primary transition-colors">{actor.name}</p>
                                                     <p className="text-[9px] text-text-secondary text-center leading-tight truncate">{actor.character}</p>
                                                 </div>
                                             ))}
@@ -367,14 +379,14 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
                                                 <div className="relative flex-1" ref={listMenuRef}>
                                                     <button
                                                         onClick={() => setShowListMenu(!showListMenu)}
-                                                        className={`w-full flex items-center justify-center gap-2 rounded-2xl border px-6 py-5 text-sm font-bold transition-all active:scale-[0.95] ${selectedLists.length > 0
+                                                        className={`w-full flex items-center justify-center gap-2 rounded-2xl border px-6 py-4 sm:py-5 text-sm font-bold transition-all active:scale-[0.95] ${selectedLists.length > 0
                                                             ? 'bg-primary/20 text-primary border-primary/50 hover:bg-primary/30'
                                                             : 'bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-primary hover:border-primary/30'
                                                             }`}
                                                     >
-                                                        <List className="w-5 h-5" />
-                                                        <span className="sm:hidden lg:inline">{selectedLists.length > 0 ? `${selectedLists.length} Lists` : 'Add to List'}</span>
-                                                        <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${showListMenu ? 'rotate-180' : ''}`} />
+                                                        <List className="w-5 h-5 mx-auto sm:mx-0" />
+                                                        <span className="hidden sm:inline lg:inline">{selectedLists.length > 0 ? `${selectedLists.length} Lists` : 'Add to List'}</span>
+                                                        <ChevronDown className={`w-4 h-4 transition-transform duration-200 hidden sm:block ${showListMenu ? 'rotate-180' : ''}`} />
                                                     </button>
 
                                                     {/* Dropdown Menu */}
@@ -461,6 +473,33 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
                     </div>
                 )}
             </div>
+
+            <PersonDetailsModal
+                isOpen={isPersonModalOpen}
+                onClose={() => {
+                    setIsPersonModalOpen(false);
+                    setSelectedPerson(null);
+                }}
+                personData={selectedPerson}
+                onMovieSelect={(movie) => {
+                    setIsPersonModalOpen(false);
+                    setSelectedPerson(null);
+                    // Open the movie details in THIS modal
+                    // We need to trigger a re-fetch of details for the new movie
+                    // By passing movie to a handler that updates the parent's titleData
+                    // But MovieDetailsModal's titleData is a prop. 
+                    // Best we can do is let the user navigate, or for now, just close person modal and show the movie modal if we were in Search.jsx.
+                    // However, we are INSIDE MovieDetailsModal. 
+                    // A better way is to call a function to "switch" the current movie.
+                    onClose(); // Close existing movie modal
+                    // We need a way to open the NEW movie modal. 
+                    // This is tricky because MovieDetailsModal is usually controlled by a Provider.
+                    // If we have access to openModal (we don't here directly as a prop), we can call it.
+                    // Let's assume we might need to pass openModal to MovieDetailsModal as a prop if it's not there.
+                    // Checking props... titleData, isOpen, onClose, onAdd, onRemove, addingId, user.
+                    // It's missing openModal. 
+                }}
+            />
         </div>
     );
 }

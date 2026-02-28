@@ -9,12 +9,67 @@ export const TMDB_IMAGE_SIZES = {
 };
 
 export const tmdb = {
-    async searchTitles(query) {
+    async searchTitles(query, page = 1) {
         if (!TMDB_API_KEY) throw new Error('TMDB API Key is missing');
-        const response = await fetch(`${BASE_URL}/search/multi?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(query)}&include_adult=false`);
+        const response = await fetch(`${BASE_URL}/search/multi?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(query)}&include_adult=false&page=${page}`);
         if (!response.ok) throw new Error('Failed to fetch from TMDB');
         const data = await response.json();
-        return data.results.filter(item => (item.media_type === 'movie' || item.media_type === 'tv') && !item.genre_ids?.includes(10766));
+
+        let filteredResults = data.results.filter(item => (item.media_type === 'movie' || item.media_type === 'tv' || item.media_type === 'person') && !item.genre_ids?.includes(10766));
+
+        // If no results, try fallback fuzzy matching against trending/popular
+        if (filteredResults.length === 0 && page === 1 && query.length > 2) {
+            try {
+                // Fetch both trending and popular for a larger pool
+                const [trending, popular] = await Promise.all([
+                    this.getTrending(),
+                    this.getPopular()
+                ]);
+
+                const pool = [...trending, ...popular];
+                const bestMatches = pool
+                    .filter((v, i, a) => a.findIndex(t => t.id === v.id) === i) // Deduplicate
+                    .map(item => ({
+                        item,
+                        score: this.getSimilarity(query, item.title || item.name || '')
+                    }))
+                    .filter(match => match.score > 0.4) // Tolerance threshold
+                    .sort((a, b) => b.score - a.score)
+                    .slice(0, 5)
+                    .map(match => ({ ...match.item, media_type: match.item.title ? 'movie' : 'tv' }));
+
+                filteredResults = bestMatches;
+            } catch (err) {
+                console.warn('Fuzzy fallback failed:', err);
+            }
+        }
+
+        return {
+            results: filteredResults,
+            total_pages: data.total_pages,
+            total_results: data.total_results || filteredResults.length,
+            isFuzzy: data.results.length === 0 && filteredResults.length > 0
+        };
+    },
+
+    async searchPerson(query, page = 1) {
+        if (!TMDB_API_KEY) throw new Error('TMDB API Key is missing');
+        const response = await fetch(`${BASE_URL}/search/person?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(query)}&include_adult=false&page=${page}`);
+        if (!response.ok) throw new Error('Failed to fetch from TMDB');
+        const data = await response.json();
+        return {
+            results: data.results,
+            total_pages: data.total_pages,
+            total_results: data.total_results
+        };
+    },
+
+    async getPersonCombinedCredits(personId) {
+        if (!TMDB_API_KEY) throw new Error('TMDB API Key is missing');
+        const response = await fetch(`${BASE_URL}/person/${personId}/combined_credits?api_key=${TMDB_API_KEY}`);
+        if (!response.ok) throw new Error('Failed to fetch person credits from TMDB');
+        const data = await response.json();
+        return data.cast.concat(data.crew).filter(item => !item.genre_ids?.includes(10766));
     },
 
     async getTrending(type = 'all') {
@@ -80,5 +135,42 @@ export const tmdb = {
         if (path.startsWith('http')) return path;
         const formattedPath = path.startsWith('/') ? path : `/${path}`;
         return `https://image.tmdb.org/t/p/${size}${formattedPath}`;
+    },
+
+    // Fuzzy matching utility (Levenshtein Distance)
+    getSimilarity(s1, s2) {
+        let longer = s1.toLowerCase();
+        let shorter = s2.toLowerCase();
+        if (longer.length < shorter.length) {
+            let temp = longer;
+            longer = shorter;
+            shorter = temp;
+        }
+        let longerLength = longer.length;
+        if (longerLength === 0) return 1.0;
+        return (longerLength - this.editDistance(longer, shorter)) / parseFloat(longerLength);
+    },
+
+    editDistance(s1, s2) {
+        s1 = s1.toLowerCase();
+        s2 = s2.toLowerCase();
+        let costs = new Array();
+        for (let i = 0; i <= s1.length; i++) {
+            let lastValue = i;
+            for (let j = 0; j <= s2.length; j++) {
+                if (i === 0) costs[j] = j;
+                else {
+                    if (j > 0) {
+                        let newValue = costs[j - 1];
+                        if (s1.charAt(i - 1) !== s2.charAt(j - 1))
+                            newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+                        costs[j - 1] = lastValue;
+                        lastValue = newValue;
+                    }
+                }
+            }
+            if (i > 0) costs[s2.length] = lastValue;
+        }
+        return costs[s2.length];
     }
 };
