@@ -45,6 +45,17 @@
         scrollbar-color: rgba(255, 255, 255, 0.15) rgba(0, 0, 0, 0.4);
     }
 
+    .hide-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .hide-scrollbar {
+        -ms-overflow-style: none;
+        /* IE and Edge */
+        scrollbar-width: none;
+        /* Firefox */
+    }
+
     /* Mobile adjustments */
     @media (max-width: 768px) {
         .scrollbar-none::-webkit-scrollbar {

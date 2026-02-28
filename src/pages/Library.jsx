@@ -158,8 +158,16 @@ export default function Library() {
                 </div>
 
                 {isLoading ? (
-                    <div className="flex items-center justify-center py-10">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {[...Array(3)].map((_, i) => (
+                            <div key={`skeleton-${i}`} className="animate-pulse bg-white/5 border border-white/10 rounded-3xl p-6 flex items-center gap-5">
+                                <div className="w-14 h-14 rounded-2xl bg-white/10 shrink-0"></div>
+                                <div className="space-y-2 flex-1">
+                                    <div className="h-5 w-3/4 bg-white/10 rounded-md"></div>
+                                    <div className="h-4 w-1/3 bg-white/5 rounded-md"></div>
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 ) : customLists.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

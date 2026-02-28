@@ -111,16 +111,24 @@ export default function Search() {
 
             {/* Results Grid */}
             {isLoading ? (
-                <div className="flex flex-col items-center justify-center py-32 gap-4">
-                    <Loader2 className="w-12 h-12 text-primary animate-spin" />
-                    <p className="text-text-secondary font-bold text-xs uppercase tracking-widest animate-pulse">Scanning the multiverse...</p>
+                <div className="grid grid-cols-2 xs:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+                    {[...Array(12)].map((_, i) => (
+                        <div key={`skeleton-${i}`} className="animate-pulse bg-white/5 border border-white/10 rounded-2xl aspect-2/3 w-full"></div>
+                    ))}
                 </div>
             ) : filteredResults.length > 0 ? (
                 <div className="grid grid-cols-2 xs:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
                     {filteredResults.map((item) => (
                         <div
                             key={item.id}
-                            onClick={() => {
+                            onClick={(e) => {
+                                if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
+                                    const itemName = item.title || item.name;
+                                    if (itemName) {
+                                        window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
+                                    }
+                                    return;
+                                }
                                 if (item.media_type === 'person') {
                                     setSelectedPerson(item);
                                     setIsPersonModalOpen(true);

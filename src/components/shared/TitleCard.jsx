@@ -4,12 +4,19 @@ import { useModal } from '../../context/ModalContext';
 import { tmdb, TMDB_IMAGE_SIZES } from '../../lib/tmdb';
 
 export default function TitleCard({ title }) {
-    const { openModal, handleAddTitle, addingId } = useModal();
+    const { openModal, handleAddTitle, addingId, user } = useModal();
     const item = title;
 
     return (
         <div
-            onClick={() => {
+            onClick={(e) => {
+                if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
+                    const itemName = item.title || item.name;
+                    if (itemName) {
+                        window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
+                    }
+                    return;
+                }
                 openModal(item);
             }}
             className="group relative cursor-pointer"

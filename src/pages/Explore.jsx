@@ -144,6 +144,8 @@ export default function Explore() {
                 params.with_original_language = filters.language;
             }
 
+            const today = new Date().toISOString().split('T')[0];
+
             if (filters.yearStart || filters.yearEnd) {
                 if (activeTab === 'movie') {
                     if (filters.yearStart) params['primary_release_date.gte'] = `${filters.yearStart}-01-01`;
@@ -151,6 +153,13 @@ export default function Explore() {
                 } else {
                     if (filters.yearStart) params['first_air_date.gte'] = `${filters.yearStart}-01-01`;
                     if (filters.yearEnd) params['first_air_date.lte'] = `${filters.yearEnd}-12-31`;
+                }
+            } else {
+                // By default, exclude unreleased content
+                if (activeTab === 'movie') {
+                    params['primary_release_date.lte'] = today;
+                } else {
+                    params['first_air_date.lte'] = today;
                 }
             }
 
@@ -345,11 +354,12 @@ export default function Explore() {
                 )}
 
                 {/* Loading / Load More */}
-                <div className="flex justify-center mt-12 pb-8">
+                <div className="flex justify-center mt-8 pb-8 w-full">
                     {loading ? (
-                        <div className="flex items-center gap-2 text-primary">
-                            <Loader2 className="w-6 h-6 animate-spin" />
-                            <span className="font-medium">Loading...</span>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6 w-full">
+                            {[...Array(10)].map((_, i) => (
+                                <div key={`skeleton-${i}`} className="animate-pulse bg-white/5 border border-white/10 rounded-2xl aspect-2/3 w-full"></div>
+                            ))}
                         </div>
                     ) : hasMore && results.length > 0 ? (
                         <button

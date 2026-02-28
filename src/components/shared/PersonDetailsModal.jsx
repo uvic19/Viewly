@@ -115,9 +115,16 @@ export default function PersonDetailsModal({ personData, isOpen, onClose, onMovi
 
                         <div className="flex-1 overflow-y-auto p-6 md:p-8">
                             {isLoading ? (
-                                <div className="h-full flex flex-col items-center justify-center gap-4 py-20">
-                                    <Loader2 className="w-10 h-10 text-primary animate-spin" />
-                                    <p className="text-text-secondary font-bold text-[10px] uppercase tracking-widest animate-pulse">Fetching Filmography...</p>
+                                <div className="grid grid-cols-2 xs:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                                    {[...Array(8)].map((_, i) => (
+                                        <div key={`skeleton-credit-${i}`} className="animate-pulse space-y-3">
+                                            <div className="bg-white/5 border border-white/10 rounded-xl aspect-2/3 w-full"></div>
+                                            <div className="space-y-2">
+                                                <div className="h-4 w-3/4 bg-white/5 rounded-md"></div>
+                                                <div className="h-3 w-1/2 bg-white/5 rounded-md"></div>
+                                            </div>
+                                        </div>
+                                    ))}
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-2 xs:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
@@ -126,7 +133,14 @@ export default function PersonDetailsModal({ personData, isOpen, onClose, onMovi
                                         return (
                                             <div
                                                 key={item.id}
-                                                onClick={() => {
+                                                onClick={(e) => {
+                                                    if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
+                                                        const itemName = item.title || item.name;
+                                                        if (itemName) {
+                                                            window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
+                                                        }
+                                                        return;
+                                                    }
                                                     onMovieSelect(item);
                                                 }}
                                                 className="group cursor-pointer space-y-3"

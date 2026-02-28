@@ -133,8 +133,12 @@ export default function MovieRouletteModal({ isOpen, onClose }) {
                 </div>
 
                 {isLoading ? (
-                    <div className="h-32 flex items-center justify-center">
-                        <Loader2 className="w-8 h-8 text-primary animate-spin" />
+                    <div className="h-32 flex items-center justify-center animate-pulse gap-6">
+                        <div className="w-12 h-12 bg-white/10 rounded-xl"></div>
+                        <div className="space-y-3">
+                            <div className="h-4 w-32 bg-white/10 rounded-md"></div>
+                            <div className="h-3 w-24 bg-white/5 rounded-md"></div>
+                        </div>
                     </div>
                 ) : error ? (
                     <div className="py-6 flex flex-col items-center justify-center text-center">

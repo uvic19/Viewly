@@ -8,7 +8,7 @@ import { tmdb, TMDB_IMAGE_SIZES } from '../lib/tmdb'
 import { supabase } from '../lib/supabase'
 
 // Optimized Row Component for reusability and performance
-const MovieRow = ({ title, icon: Icon, movies, onOpen, onAdd, onWatched, addingId, subtitle }) => {
+const MovieRow = ({ title, icon: Icon, movies, onOpen, onAdd, onWatched, addingId, subtitle, user }) => {
     const scrollRef = useRef(null);
 
     if (!movies || movies.length === 0) return null;
@@ -44,12 +44,21 @@ const MovieRow = ({ title, icon: Icon, movies, onOpen, onAdd, onWatched, addingI
 
             <div
                 ref={scrollRef}
-                className="flex gap-4 sm:gap-5 overflow-x-auto pb-6 px-6 md:px-10 lg:px-16 snap-x scrollbar-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="flex gap-4 sm:gap-5 overflow-x-auto pb-6 px-6 md:px-10 lg:px-16 snap-x hide-scrollbar"
             >
                 {movies.map((movie) => (
                     <div
                         key={movie.id}
-                        onClick={() => onOpen({ ...movie, media_type: movie.media_type || (movie.title ? 'movie' : 'tv') })}
+                        onClick={(e) => {
+                            if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
+                                const itemName = movie.title || movie.name;
+                                if (itemName) {
+                                    window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
+                                }
+                                return;
+                            }
+                            onOpen({ ...movie, media_type: movie.media_type || (movie.title ? 'movie' : 'tv') });
+                        }}
                         className="group relative min-w-[160px] w-[160px] sm:min-w-[220px] sm:w-[220px] flex-none snap-start cursor-pointer transition-transform duration-300 active:scale-95"
                     >
                         <div className="relative aspect-2/3 w-full overflow-hidden rounded-2xl bg-surface-dark shadow-lg transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-2xl group-hover:shadow-primary/20">
@@ -222,7 +231,7 @@ export default function Home() {
     };
 
     return (
-        <div className="w-full pb-20">
+        <div className="w-full pb-20 overflow-x-hidden hide-scrollbar">
             <JudgeByParaModal isOpen={isJudgeParaOpen} onClose={() => setIsJudgeParaOpen(false)} />
             <MovieRouletteModal isOpen={isRouletteOpen} onClose={() => setIsRouletteOpen(false)} />
 
@@ -230,10 +239,16 @@ export default function Home() {
             <div className="w-full relative mb-12">
                 <div className="relative overflow-hidden bg-surface-dark w-full shadow-2xl min-h-[70vh]">
                     {isLoading ? (
-                        <div className="absolute inset-0 flex items-center justify-center bg-surface-dark">
-                            <div className="animate-pulse flex flex-col items-center gap-4">
-                                <div className="h-12 w-12 rounded-full border-4 border-primary border-t-transparent animate-spin"></div>
-                                <p className="text-text-secondary font-bold text-xs uppercase tracking-widest">Warping to Cinema...</p>
+                        <div className="absolute inset-0 flex flex-col justify-end px-6 md:px-10 lg:px-16 py-12 md:py-24 bg-surface-dark">
+                            <div className="animate-pulse flex flex-col gap-6 max-w-2xl w-full">
+                                <div className="h-6 w-32 bg-white/10 rounded-xl"></div>
+                                <div className="h-16 md:h-24 w-full md:w-3/4 bg-white/10 rounded-2xl"></div>
+                                <div className="space-y-3">
+                                    <div className="h-4 w-full bg-white/10 rounded-md"></div>
+                                    <div className="h-4 w-5/6 bg-white/10 rounded-md"></div>
+                                    <div className="h-4 w-4/6 bg-white/10 rounded-md"></div>
+                                </div>
+                                <div className="h-14 w-48 bg-white/10 rounded-2xl mt-4"></div>
                             </div>
                         </div>
                     ) : heroMovie ? (
@@ -252,7 +267,16 @@ export default function Home() {
                                         <span>On Fire Today</span>
                                     </div>
                                     <h1 className="text-4xl xs:text-5xl font-black leading-[1.1] tracking-tighter text-white md:text-6xl lg:text-8xl cursor-pointer hover:text-primary transition-all duration-300 drop-shadow-2xl"
-                                        onClick={() => openModal(heroMovie)}>
+                                        onClick={(e) => {
+                                            if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
+                                                const itemName = heroMovie.title || heroMovie.name;
+                                                if (itemName) {
+                                                    window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
+                                                }
+                                                return;
+                                            }
+                                            openModal(heroMovie);
+                                        }}>
                                         {heroMovie.title || heroMovie.name}
                                     </h1>
                                     <p className="text-base text-text-secondary/90 md:text-xl font-medium max-w-xl line-clamp-3 md:line-clamp-4 leading-relaxed">
@@ -261,7 +285,16 @@ export default function Home() {
                                 </div>
                                 <div className="flex flex-col sm:flex-row flex-wrap gap-4 w-full md:w-auto">
                                     <button
-                                        onClick={() => openModal(heroMovie)}
+                                        onClick={(e) => {
+                                            if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
+                                                const itemName = heroMovie.title || heroMovie.name;
+                                                if (itemName) {
+                                                    window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
+                                                }
+                                                return;
+                                            }
+                                            openModal(heroMovie);
+                                        }}
                                         className="group flex-1 sm:flex-none flex items-center justify-center gap-3 rounded-2xl bg-white px-10 py-4 text-lg font-black text-background-dark shadow-2xl shadow-white/5 transition-all hover:bg-slate-200 hover:scale-[1.02] active:scale-[0.98]">
                                         <Play className="w-6 h-6 fill-background-dark" />
                                         Watch Details
@@ -360,6 +393,7 @@ export default function Home() {
                     onAdd={handleAddTitle}
                     onWatched={handleMarkAsWatched}
                     addingId={addingId}
+                    user={user}
                 />
 
                 <MovieRow
@@ -369,6 +403,7 @@ export default function Home() {
                     onOpen={openModal}
                     onAdd={handleAddTitle}
                     addingId={addingId}
+                    user={user}
                 />
 
                 <MovieRow
@@ -378,6 +413,7 @@ export default function Home() {
                     onOpen={openModal}
                     onAdd={handleAddTitle}
                     addingId={addingId}
+                    user={user}
                 />
 
                 <MovieRow
@@ -387,6 +423,7 @@ export default function Home() {
                     onOpen={openModal}
                     onAdd={handleAddTitle}
                     addingId={addingId}
+                    user={user}
                 />
             </div>
         </div>

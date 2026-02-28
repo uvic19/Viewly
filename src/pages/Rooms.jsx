@@ -391,8 +391,27 @@ export default function Rooms() {
             {viewMode === 'list' && (
                 <>
                     {isLoading ? (
-                        <div className="min-h-[50vh] flex items-center justify-center">
-                            <Loader2 className="w-8 h-8 text-primary animate-spin" />
+                        <div className="space-y-10 animate-pulse">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                                <div className="h-10 w-48 bg-white/5 rounded-xl"></div>
+                                <div className="grid grid-cols-2 sm:flex items-center gap-3">
+                                    <div className="h-12 w-32 bg-white/5 rounded-xl"></div>
+                                    <div className="h-12 w-32 bg-white/5 rounded-xl"></div>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {[...Array(6)].map((_, i) => (
+                                    <div key={`room-skeleton-${i}`} className="bg-surface-dark border border-white/5 rounded-2xl p-6 flex flex-col justify-between aspect-video">
+                                        <div className="flex items-start justify-between">
+                                            <div className="space-y-2">
+                                                <div className="h-6 w-32 bg-white/10 rounded-lg"></div>
+                                                <div className="h-4 w-24 bg-white/5 rounded-md"></div>
+                                            </div>
+                                        </div>
+                                        <div className="mt-6 h-4 w-32 bg-white/5 rounded-md"></div>
+                                    </div>
+                                ))}
+                            </div>
                         </div>
                     ) : rooms.length > 0 ? (
                         <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -706,14 +725,37 @@ export default function Rooms() {
                         </h2>
 
                         {roomLoading ? (
-                            <div className="py-20 flex justify-center">
-                                <Loader2 className="w-8 h-8 text-primary animate-spin" />
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {[...Array(6)].map((_, i) => (
+                                    <div key={`title-skeleton-${i}`} className="bg-surface-dark border border-white/5 rounded-2xl p-4 flex gap-4 animate-pulse">
+                                        <div className="w-16 h-24 sm:w-20 sm:h-28 shrink-0 rounded-xl bg-white/5"></div>
+                                        <div className="flex-1 flex flex-col justify-between py-1 min-w-0">
+                                            <div>
+                                                <div className="h-5 w-3/4 bg-white/10 rounded-md"></div>
+                                                <div className="mt-2 h-3 w-1/3 bg-white/5 rounded-sm"></div>
+                                            </div>
+                                            <div className="flex items-center gap-3 mt-auto">
+                                                <div className="h-6 w-24 bg-white/5 rounded-md"></div>
+                                                <div className="h-6 w-12 bg-white/5 rounded-md"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         ) : roomTitles.length > 0 ? (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 {roomTitles.map((title, index) => (
                                     <div key={title.id} className="bg-surface-dark border border-white/5 rounded-2xl p-4 flex gap-4 transition-all hover:bg-surface-hover hover:border-white/10 group">
-                                        <div className="w-16 h-24 sm:w-20 sm:h-28 shrink-0 rounded-xl overflow-hidden bg-black/50 shadow-lg relative cursor-pointer" onClick={() => openModal({ ...title, id: title.tmdb_id, media_type: title.type })}>
+                                        <div className="w-16 h-24 sm:w-20 sm:h-28 shrink-0 rounded-xl overflow-hidden bg-black/50 shadow-lg relative cursor-pointer" onClick={(e) => {
+                                            if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
+                                                const itemName = title.title;
+                                                if (itemName) {
+                                                    window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
+                                                }
+                                                return;
+                                            }
+                                            openModal({ ...title, id: title.tmdb_id, media_type: title.type });
+                                        }}>
                                             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity z-10">
                                                 <ExternalLink className="w-6 h-6 text-white drop-shadow-lg" />
                                             </div>
@@ -723,7 +765,16 @@ export default function Rooms() {
                                         <div className="flex-1 flex flex-col justify-between py-1 min-w-0">
                                             <div>
                                                 <div className="flex items-start justify-between gap-2">
-                                                    <h3 className="font-bold text-lg text-white leading-tight truncate cursor-pointer hover:text-primary" onClick={() => openModal({ ...title, id: title.tmdb_id, media_type: title.type })}>
+                                                    <h3 className="font-bold text-lg text-white leading-tight truncate cursor-pointer hover:text-primary" onClick={(e) => {
+                                                        if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
+                                                            const itemName = title.title;
+                                                            if (itemName) {
+                                                                window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
+                                                            }
+                                                            return;
+                                                        }
+                                                        openModal({ ...title, id: title.tmdb_id, media_type: title.type });
+                                                    }}>
                                                         {title.title}
                                                     </h3>
                                                     {index === 0 && title.average_rating > 0 && (

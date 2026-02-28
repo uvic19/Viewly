@@ -98,9 +98,13 @@ export default function JudgeByParaModal({ isOpen, onClose }) {
                 </div>
 
                 {isLoading ? (
-                    <div className="flex-1 flex flex-col items-center justify-center w-full min-h-[200px]">
-                        <Loader2 className="w-10 h-10 text-primary animate-spin mb-4" />
-                        <p className="text-primary font-bold tracking-wider uppercase text-sm">Gathering Stories...</p>
+                    <div className="flex-1 flex flex-col items-center justify-center w-full min-h-[200px] animate-pulse">
+                        <div className="w-full max-w-xl h-[180px] sm:h-[220px] bg-white/5 rounded-2xl border border-white/10 p-6 flex flex-col justify-center items-center gap-4">
+                            <div className="h-4 w-3/4 bg-white/10 rounded-md"></div>
+                            <div className="h-4 w-5/6 bg-white/10 rounded-md"></div>
+                            <div className="h-4 w-4/6 bg-white/10 rounded-md"></div>
+                            <div className="h-4 w-1/2 bg-white/10 rounded-md"></div>
+                        </div>
                     </div>
                 ) : !currentItem ? (
                     <div className="flex-1 flex flex-col items-center justify-center w-full text-center">

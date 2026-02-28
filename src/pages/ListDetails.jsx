@@ -253,15 +253,36 @@ export default function ListDetails() {
 
             {/* List Content */}
             {isLoading ? (
-                <div className="flex items-center justify-center py-20">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+                <div className={`grid gap-6 ${viewMode === 'grid' ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6' : 'grid-cols-1'}`}>
+                    {[...Array(12)].map((_, i) => (
+                        viewMode === 'grid' ? (
+                            <div key={`skeleton-${i}`} className="animate-pulse bg-white/5 border border-white/10 rounded-2xl aspect-2/3 w-full"></div>
+                        ) : (
+                            <div key={`skeleton-${i}`} className="animate-pulse bg-white/5 border border-white/10 rounded-3xl h-32 w-full flex items-center p-4">
+                                <div className="h-24 w-16 bg-white/10 rounded shrink-0"></div>
+                                <div className="ml-4 space-y-2 grow">
+                                    <div className="h-5 w-1/3 bg-white/10 rounded-md"></div>
+                                    <div className="h-4 w-1/4 bg-white/5 rounded-md"></div>
+                                </div>
+                            </div>
+                        )
+                    ))}
                 </div>
             ) : filteredTitles.length > 0 ? (
                 <div className={`grid gap-6 ${viewMode === 'grid' ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6' : 'grid-cols-1'}`}>
                     {filteredTitles.map((item) => (
                         <div
                             key={item.id}
-                            onClick={() => openModal({ ...item.titles, id: item.titles.tmdb_id, media_type: item.titles.type })}
+                            onClick={(e) => {
+                                if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
+                                    const itemName = item.titles?.title;
+                                    if (itemName) {
+                                        window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
+                                    }
+                                    return;
+                                }
+                                openModal({ ...item.titles, id: item.titles.tmdb_id, media_type: item.titles.type });
+                            }}
                             className={`group relative transition-all cursor-pointer ${viewMode === 'list' ? 'flex items-center gap-6 p-4 bg-surface-dark rounded-2xl hover:bg-surface-hover border border-white/5' : ''}`}
                         >
                             <div className={`relative overflow-hidden rounded-xl bg-surface-dark shadow-md transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-xl group-hover:shadow-primary/10 ${viewMode === 'list' ? 'w-24 aspect-2/3 shrink-0' : 'aspect-2/3 w-full'}`}>

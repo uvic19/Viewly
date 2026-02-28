@@ -217,7 +217,7 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
     const providers = providerData?.flatrate || providerData?.rent || providerData?.buy || [];
 
     return (
-        <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-8 bg-black/95">
+        <div className="fixed inset-0 z-200 flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-8 bg-black/95">
             <div
                 className="fixed inset-0"
                 onClick={onClose}
@@ -235,8 +235,29 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
                 </button>
 
                 {isLoading ? (
-                    <div className="h-96 flex items-center justify-center">
-                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+                    <div className="flex flex-col md:flex-row flex-1 overflow-hidden min-h-[500px] animate-pulse">
+                        <div className="hidden md:block w-[35%] shrink-0 bg-white/5 border-r border-white/10"></div>
+                        <div className="flex-1 flex flex-col p-6 md:p-10 space-y-6">
+                            <div className="h-10 w-3/4 bg-white/5 rounded-xl"></div>
+                            <div className="flex gap-4">
+                                <div className="h-6 w-16 bg-white/5 rounded-md"></div>
+                                <div className="h-6 w-16 bg-white/5 rounded-md"></div>
+                                <div className="h-6 w-20 bg-white/5 rounded-md"></div>
+                            </div>
+                            <div className="flex gap-2 mt-6">
+                                <div className="h-8 w-20 bg-white/5 rounded-lg"></div>
+                                <div className="h-8 w-24 bg-white/5 rounded-lg"></div>
+                            </div>
+                            <div className="mt-8 space-y-2">
+                                <div className="h-4 w-full bg-white/5 rounded-md"></div>
+                                <div className="h-4 w-full bg-white/5 rounded-md"></div>
+                                <div className="h-4 w-3/4 bg-white/5 rounded-md"></div>
+                            </div>
+                            <div className="mt-auto grid grid-cols-2 gap-4">
+                                <div className="h-14 bg-white/5 rounded-2xl"></div>
+                                <div className="h-14 bg-white/5 rounded-2xl"></div>
+                            </div>
+                        </div>
                     </div>
                 ) : details && (
                     <div className="flex flex-col md:flex-row flex-1 overflow-hidden min-h-0">
@@ -246,7 +267,15 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
                                 <img
                                     src={tmdb.getImageUrl(details.poster_path, 'w500')}
                                     alt={details.title || details.name}
-                                    className="w-full h-full object-cover"
+                                    className="w-full h-full object-cover cursor-pointer"
+                                    onClick={(e) => {
+                                        if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
+                                            const itemName = details.title || details.name;
+                                            if (itemName) {
+                                                window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
+                                            }
+                                        }
+                                    }}
                                 />
                             ) : (
                                 <div className="w-full h-full flex items-center justify-center bg-white/5">
@@ -263,7 +292,15 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
                                     <img
                                         src={tmdb.getImageUrl(details.backdrop_path || details.poster_path, 'w780')}
                                         alt={details.title || details.name}
-                                        className="w-full h-full object-cover object-top absolute inset-0"
+                                        className="w-full h-full object-cover object-top absolute inset-0 cursor-pointer"
+                                        onClick={(e) => {
+                                            if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
+                                                const itemName = details.title || details.name;
+                                                if (itemName) {
+                                                    window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
+                                                }
+                                            }
+                                        }}
                                     />
                                 ) : (
                                     <div className="w-full h-full flex items-center justify-center bg-white/5 absolute inset-0">
