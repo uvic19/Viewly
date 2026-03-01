@@ -152,9 +152,9 @@ export default function PersonDetailsModal({ personData, isOpen, onClose, onMovi
                                                             In List
                                                         </div>
                                                     )}
-                                                    {item.poster_path ? (
+                                                    {item.poster_path || item.backdrop_path ? (
                                                         <img
-                                                            src={tmdb.getImageUrl(item.poster_path, 'w342')}
+                                                            src={tmdb.getImageUrl(item.poster_path || item.backdrop_path, 'w342')}
                                                             alt={item.title || item.name}
                                                             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                                                         />

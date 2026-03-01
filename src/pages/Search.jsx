@@ -6,6 +6,7 @@ import { useModal } from '../context/ModalContext';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import PersonDetailsModal from '../components/shared/PersonDetailsModal';
+import TitleCard from '../components/shared/TitleCard';
 
 export default function Search() {
     const [searchParams] = useSearchParams();
@@ -56,9 +57,47 @@ export default function Search() {
     });
 
     const handleMarkAsWatched = async (movie) => {
-        if (!user || !movie.id) return;
-        // This is a simplified version, assuming titles are already in Supabase or we handle UPSERT there
-        // For now, mirroring Home.jsx logic
+        if (!user) return;
+        try {
+            // Check if title exists in our 'titles' table
+            const { data: titleData, error: titleError } = await supabase
+                .from('titles')
+                .select('id')
+                .eq('tmdb_id', movie.id)
+                .single();
+
+            let internalId;
+            if (titleData) {
+                internalId = titleData.id;
+            } else {
+                // Upsert it
+                const { data: newTitle, error: upsertError } = await supabase
+                    .from('titles')
+                    .upsert({
+                        tmdb_id: movie.id,
+                        title: movie.title || movie.name,
+                        year: movie.release_date ? parseInt(movie.release_date.split('-')[0]) : (movie.first_air_date ? parseInt(movie.first_air_date.split('-')[0]) : null),
+                        poster_url: movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : null,
+                        type: movie.media_type || (movie.title ? 'movie' : 'tv')
+                    }, { onConflict: 'tmdb_id' })
+                    .select('id')
+                    .single();
+                if (upsertError) throw upsertError;
+                internalId = newTitle.id;
+            }
+
+            const { error } = await supabase
+                .from('user_titles')
+                .upsert({
+                    user_id: user.id,
+                    title_id: internalId,
+                    status: 'watched'
+                }, { onConflict: 'user_id,title_id' });
+
+            if (error) throw error;
+        } catch (err) {
+            console.error('Failed to mark as watched:', err);
+        }
     };
 
     return (
@@ -119,72 +158,11 @@ export default function Search() {
             ) : filteredResults.length > 0 ? (
                 <div className="grid grid-cols-2 xs:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
                     {filteredResults.map((item) => (
-                        <div
+                        <TitleCard
                             key={item.id}
-                            onClick={(e) => {
-                                if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
-                                    const itemName = item.title || item.name;
-                                    if (itemName) {
-                                        window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
-                                    }
-                                    return;
-                                }
-                                if (item.media_type === 'person') {
-                                    setSelectedPerson(item);
-                                    setIsPersonModalOpen(true);
-                                } else {
-                                    openModal(item);
-                                }
-                            }}
-                            className="group relative cursor-pointer"
-                        >
-                            <div className="relative aspect-2/3 rounded-2xl overflow-hidden bg-surface-dark shadow-lg transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-2xl group-hover:shadow-primary/20">
-                                {item.poster_path || item.profile_path ? (
-                                    <img
-                                        src={tmdb.getImageUrl(item.poster_path || item.profile_path, TMDB_IMAGE_SIZES.POSTER)}
-                                        alt={item.title || item.name}
-                                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                                    />
-                                ) : (
-                                    <div className="w-full h-full flex items-center justify-center text-white/10">
-                                        {item.media_type === 'person' ? <Users className="w-12 h-12" /> : <Film className="w-12 h-12" />}
-                                    </div>
-                                )}
-
-                                {/* Overlay */}
-                                <div className="absolute inset-0 bg-linear-to-t from-black via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                    <div className="absolute inset-x-0 bottom-0 p-4">
-                                        <div className="flex items-center justify-between mb-1">
-                                            {item.vote_average ? (
-                                                <div className="flex items-center gap-1 text-amber-500">
-                                                    <Star className="w-3 h-3 fill-amber-500" />
-                                                    <span className="text-[10px] font-black text-white">{item.vote_average.toFixed(1)}</span>
-                                                </div>
-                                            ) : <div></div>}
-
-                                            {item.media_type !== 'person' && (
-                                                <button
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        handleAddTitle(item);
-                                                    }}
-                                                    className={`p-1.5 rounded-lg transition-all ${addingId === item.id ? 'bg-green-500 text-white scale-110' : 'bg-white/10 text-white/70 hover:bg-primary hover:text-white'}`}
-                                                >
-                                                    {addingId === item.id ? <Check className="w-4 h-4" /> : <BookmarkCheck className="w-4 h-4" />}
-                                                </button>
-                                            )}
-                                        </div>
-                                        <h3 className="text-xs font-black text-white leading-tight truncate uppercase italic">
-                                            {item.title || item.name}
-                                        </h3>
-                                        <p className="text-[10px] text-text-secondary font-bold uppercase tracking-wider mt-0.5">
-                                            {item.media_type === 'movie' ? 'Movie' : item.media_type === 'tv' ? 'TV Series' : 'Person'}
-                                            {(item.release_date || item.first_air_date) ? ` • ${(item.release_date || item.first_air_date).split('-')[0]}` : ''}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                            title={item}
+                            onWatched={handleMarkAsWatched}
+                        />
                     ))}
                 </div>
             ) : (

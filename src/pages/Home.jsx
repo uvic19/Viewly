@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { Sparkles, Shuffle, SlidersHorizontal, ArrowRight, Play, RotateCcw, BookmarkCheck, Star, TrendingUp, ThumbsUp, MessageCircle, Film, Clapperboard, Flame, ChevronLeft, ChevronRight, Check, BookOpen, Dices } from 'lucide-react'
 import JudgeByParaModal from '../components/shared/JudgeByParaModal'
 import MovieRouletteModal from '../components/shared/MovieRouletteModal'
+import TitleCard from '../components/shared/TitleCard'
 import { useModal } from '../context/ModalContext'
 import { useAuth } from '../context/AuthContext'
 import { tmdb, TMDB_IMAGE_SIZES } from '../lib/tmdb'
@@ -46,63 +47,15 @@ const MovieRow = ({ title, icon: Icon, movies, onOpen, onAdd, onWatched, addingI
                 ref={scrollRef}
                 className="flex gap-4 sm:gap-5 overflow-x-auto pb-6 px-6 md:px-10 lg:px-16 snap-x hide-scrollbar"
             >
-                {movies.map((movie) => (
+                {movies.map((movie, idx) => (
                     <div
-                        key={movie.id}
-                        onClick={(e) => {
-                            if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
-                                const itemName = movie.title || movie.name;
-                                if (itemName) {
-                                    window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
-                                }
-                                return;
-                            }
-                            onOpen({ ...movie, media_type: movie.media_type || (movie.title ? 'movie' : 'tv') });
-                        }}
-                        className="group relative min-w-[160px] w-[160px] sm:min-w-[220px] sm:w-[220px] flex-none snap-start cursor-pointer transition-transform duration-300 active:scale-95"
+                        key={`${movie.id}-${idx}`}
+                        className="min-w-[160px] w-[160px] sm:min-w-[220px] sm:w-[220px] flex-none snap-start"
                     >
-                        <div className="relative aspect-2/3 w-full overflow-hidden rounded-2xl bg-surface-dark shadow-lg transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-2xl group-hover:shadow-primary/20">
-                            <img
-                                src={tmdb.getImageUrl(movie.poster_path, TMDB_IMAGE_SIZES.POSTER)}
-                                alt={movie.title || movie.name}
-                                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                                loading="lazy"
-                            />
-
-                            {/* Overlay info on hover */}
-                            <div className="absolute inset-x-0 bottom-0 p-4 bg-linear-to-t from-black via-black/60 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-                                <div className="flex items-center justify-between mb-1">
-                                    <div className="flex items-center gap-1.5 text-amber-500">
-                                        <Star className="w-3.5 h-3.5 fill-amber-500" />
-                                        <span className="text-xs font-black text-white">{movie.vote_average?.toFixed(1)}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        {onWatched && (
-                                            <button
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    onWatched(movie);
-                                                }}
-                                                className="text-white/60 hover:text-green-500 transition-colors mr-1"
-                                                title="Mark as watched"
-                                            >
-                                                <Check className="w-5 h-5" />
-                                            </button>
-                                        )}
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                onAdd(movie);
-                                            }}
-                                            className={`transition-all ${addingId === movie.id ? 'text-green-500 scale-125' : 'text-white/60 hover:text-primary'}`}
-                                        >
-                                            <BookmarkCheck className={`w-5 h-5 ${addingId === movie.id ? 'fill-current' : ''}`} />
-                                        </button>
-                                    </div>
-                                </div>
-                                <h4 className="text-sm font-black text-white leading-tight line-clamp-1 truncate">{movie.title || movie.name}</h4>
-                            </div>
-                        </div>
+                        <TitleCard
+                            title={{ ...movie, media_type: movie.media_type || (movie.title ? 'movie' : 'tv') }}
+                            onWatched={onWatched}
+                        />
                     </div>
                 ))}
             </div>
@@ -163,13 +116,14 @@ export default function Home() {
                         .select('*, titles(*)')
                         .eq('user_id', user.id)
                         .eq('status', 'plan_to_watch')
-                        .limit(10);
+                        .order('created_at', { ascending: false })
+                        .limit(20);
 
                     watchlistData = (data || []).map(ut => ({
                         ...ut.titles,
                         id: ut.titles.tmdb_id,
                         db_title_id: ut.titles.id,
-                        poster_path: ut.titles.poster_url?.split('/').pop() // Basic extraction or full URL
+                        media_type: ut.titles.type
                     }));
                 }
 
