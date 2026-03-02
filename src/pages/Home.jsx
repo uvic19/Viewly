@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { Sparkles, Shuffle, SlidersHorizontal, ArrowRight, Play, RotateCcw, BookmarkCheck, Star, TrendingUp, ThumbsUp, MessageCircle, Film, Clapperboard, Flame, ChevronLeft, ChevronRight, Check, BookOpen, Dices } from 'lucide-react'
 import JudgeByParaModal from '../components/shared/JudgeByParaModal'
 import MovieRouletteModal from '../components/shared/MovieRouletteModal'
+import MoodRouletteModal from '../components/shared/MoodRouletteModal'
 import TitleCard from '../components/shared/TitleCard'
 import { useModal } from '../context/ModalContext'
 import { useAuth } from '../context/AuthContext'
@@ -77,6 +78,7 @@ export default function Home() {
 
     const [isJudgeParaOpen, setIsJudgeParaOpen] = useState(false);
     const [isRouletteOpen, setIsRouletteOpen] = useState(false);
+    const [isMoodPickerOpen, setIsMoodPickerOpen] = useState(false);
     const [heroMovie, setHeroMovie] = useState(null);
     const [lists, setLists] = useState({
         trending: [],
@@ -188,6 +190,7 @@ export default function Home() {
         <div className="w-full pb-20 overflow-x-hidden hide-scrollbar">
             <JudgeByParaModal isOpen={isJudgeParaOpen} onClose={() => setIsJudgeParaOpen(false)} />
             <MovieRouletteModal isOpen={isRouletteOpen} onClose={() => setIsRouletteOpen(false)} />
+            <MoodRouletteModal isOpen={isMoodPickerOpen} onClose={() => setIsMoodPickerOpen(false)} />
 
             {/* Hero Section */}
             <div className="w-full relative mb-12">
@@ -262,7 +265,7 @@ export default function Home() {
 
             {/* USP Features Section */}
             <div className="px-6 md:px-10 lg:px-16 mb-16">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     {/* Judge By Para USP */}
                     <div
                         onClick={() => setIsJudgeParaOpen(true)}
@@ -304,12 +307,34 @@ export default function Home() {
                             </div>
                             <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight group-hover:text-primary transition-colors">List Roulette</h3>
                             <p className="text-text-secondary font-medium leading-relaxed max-w-sm">
-                                Got too many movies in your watchlist? Let our algorithm pick the perfect one for you based on its weight.
+                                Got too many movies in your watchlist? Let our algorithm pick the perfect one.
                             </p>
                         </div>
 
                         <div className="mt-8 flex items-center gap-2 text-sm font-bold text-white group-hover:text-primary transition-colors uppercase tracking-widest relative z-10">
                             Pick from List <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform" />
+                        </div>
+                    </div>
+
+                    {/* Mood Picker USP */}
+                    <div
+                        onClick={() => setIsMoodPickerOpen(true)}
+                        className="group relative overflow-hidden rounded-3xl bg-surface-dark border border-white/5 p-8 sm:p-10 cursor-pointer hover:-translate-y-1 transition-all duration-500 shadow-xl flex flex-col items-start justify-between min-h-[250px]"
+                    >
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/10 transition-colors duration-500"></div>
+
+                        <div className="space-y-4 relative z-10 w-full">
+                            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 text-primary mb-6 group-hover:scale-110 transition-transform duration-500">
+                                <Sparkles className="w-7 h-7" />
+                            </div>
+                            <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight group-hover:text-primary transition-colors">Mood Picker</h3>
+                            <p className="text-text-secondary font-medium leading-relaxed max-w-sm">
+                                Feeling happy, sad, or adventurous? Our vibe-check algorithm finds the exact match.
+                            </p>
+                        </div>
+
+                        <div className="mt-8 flex items-center gap-2 text-sm font-bold text-white group-hover:text-primary transition-colors uppercase tracking-widest relative z-10">
+                            Vibe Check <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform" />
                         </div>
                     </div>
 

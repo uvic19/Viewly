@@ -8,19 +8,43 @@ export function AuthProvider({ children }) {
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
+        let mounted = true;
+
+        // Safety timeout: stop loading after 10s if Supabase hasn't responded
+        const timeout = setTimeout(() => {
+            if (mounted && loading) {
+                console.warn('Auth check timed out. Proceeding as unauthenticated.');
+                setLoading(false);
+            }
+        }, 10000);
+
         // Check active sessions and sets the user
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            setUser(session?.user ?? null)
-            setLoading(false)
-        })
+        supabase.auth.getSession()
+            .then(({ data: { session } }) => {
+                if (mounted) {
+                    setUser(session?.user ?? null)
+                    setLoading(false)
+                }
+            })
+            .catch(error => {
+                console.error('Error checking auth session:', error);
+                if (mounted) setLoading(false);
+            })
+            .finally(() => clearTimeout(timeout));
 
         // Listen for changes on auth state
         const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-            setUser(session?.user ?? null)
-            setLoading(false)
+            if (mounted) {
+                setUser(session?.user ?? null)
+                setLoading(false)
+            }
         })
 
-        return () => subscription.unsubscribe()
+        return () => {
+            mounted = false;
+            clearTimeout(timeout);
+            subscription.unsubscribe();
+        }
     }, [])
 
     const signInWithGoogle = () => {
