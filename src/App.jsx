@@ -7,6 +7,7 @@ import Rooms from './pages/Rooms'
 import Search from './pages/Search'
 import Explore from './pages/Explore'
 import NotFound from './pages/NotFound'
+import Profile from './pages/Profile'
 import Navbar from './components/layout/Navbar'
 import BottomNav from './components/layout/BottomNav'
 import { AuthProvider } from './context/AuthContext'
@@ -61,6 +62,7 @@ function AppContent() {
           <Route path="/rooms" element={<Rooms />} />
           <Route path="/explore" element={<Explore />} />
           <Route path="/search" element={<Search />} />
+          <Route path="/profile" element={<Profile />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

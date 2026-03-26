@@ -141,9 +141,9 @@ export default function Search() {
                         onChange={(e) => setSortBy(e.target.value)}
                         className="bg-white/5 border border-white/10 text-white text-sm font-bold rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all cursor-pointer"
                     >
-                        <option value="popularity">Popularity</option>
-                        <option value="rating">Top Rated</option>
-                        <option value="newest">Newest First</option>
+                        <option value="popularity" className="bg-surface-dark text-white">Popularity</option>
+                        <option value="rating" className="bg-surface-dark text-white">Top Rated</option>
+                        <option value="newest" className="bg-surface-dark text-white">Newest First</option>
                     </select>
                 </div>
             </div>

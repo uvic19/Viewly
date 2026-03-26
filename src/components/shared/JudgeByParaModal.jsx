@@ -2,33 +2,100 @@ import React, { useState, useEffect } from 'react';
 import { X, BookOpen, Sparkles, Loader2 } from 'lucide-react';
 import { tmdb } from '../../lib/tmdb';
 import { useModal } from '../../context/ModalContext';
+import { useAuth } from '../../context/AuthContext';
+import { supabase } from '../../lib/supabase';
 
 export default function JudgeByParaModal({ isOpen, onClose }) {
     const { openModal } = useModal();
-    const [isLoading, setIsLoading] = useState(true);
+    const { user } = useAuth();
+    
+    const [step, setStep] = useState('select'); // 'select', 'list-select', or 'judge'
+    const [isLoading, setIsLoading] = useState(false);
     const [items, setItems] = useState([]);
+    const [customLists, setCustomLists] = useState([]);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isFlipping, setIsFlipping] = useState(false);
-
     useEffect(() => {
         if (!isOpen) {
+            setStep('select');
             setItems([]);
+            setCustomLists([]);
             return;
         }
+    }, [isOpen]);
 
-        const fetchPool = async () => {
-            setIsLoading(true);
+    const handleOpenListSelect = async () => {
+        setStep('list-select');
+        setIsLoading(true);
+        if (user) {
+            const { data } = await supabase.from('custom_lists').select('*').eq('user_id', user.id);
+            setCustomLists(data || []);
+        }
+        setIsLoading(false);
+    };
+
+    const fetchPoolFromList = async (listType, listId) => {
+        setIsLoading(true);
+        setStep('judge');
+        try {
+            let listItems = [];
+            if (listType === 'status') {
+                const { data } = await supabase.from('user_titles').select('titles(*)').eq('user_id', user.id).eq('status', listId);
+                listItems = data;
+            } else if (listType === 'custom') {
+                const { data } = await supabase.from('custom_list_items').select('titles(*)').eq('list_id', listId);
+                listItems = data;
+            }
+            
+            let pool = [];
+            if (listItems && listItems.length > 0) {
+                // Get up to 40 random items from the list to avoid API limit
+                const shuffledList = listItems.sort(() => .5 - Math.random()).slice(0, 40);
+                const chunks = shuffledList.map(i => tmdb.getDetails(i.titles.tmdb_id, i.titles.type));
+                const details = await Promise.all(chunks);
+                pool = details.filter(Boolean);
+            }
+
+            pool = pool
+                .filter(Boolean)
+                .filter(i => i.overview && i.overview.length > 50);
+
+            const uniqueIds = new Set();
+            pool = pool.filter(i => {
+                const id = i.id || i.tmdb_id;
+                if (uniqueIds.has(id)) return false;
+                uniqueIds.add(id);
+                return true;
+            });
+
+            pool.sort(() => Math.random() - 0.5);
+            setItems(pool);
+            setCurrentIndex(0);
+        } catch (error) {
+            console.error("Failed to load pool for Judge by Para:", error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const fetchPool = async (type) => {
+        setIsLoading(true);
+        setStep('judge');
             try {
-                // Fetch multiple prominent sources
-                const [trending, popular, topRated, indianMovies, indianShows] = await Promise.all([
-                    tmdb.getTrending(),
-                    tmdb.getPopular(),
-                    tmdb.getTopRated(),
-                    tmdb.getIndianMovies(),
-                    tmdb.getIndianShows()
-                ]);
+                let pool = [];
+                if (type === 'movie') {
+                    const [trending, popular, topRated, indianMovies] = await Promise.all([
+                        tmdb.getTrending(), tmdb.getPopular(), tmdb.getTopRated(), tmdb.getIndianMovies()
+                    ]);
+                    pool = [...trending, ...popular, ...topRated, ...indianMovies].filter(i => i.media_type === 'movie' || i.title);
+                } else if (type === 'show') {
+                    const [trending, popular, topRated, indianShows] = await Promise.all([
+                        tmdb.getTrending(), tmdb.getPopular(), tmdb.getTopRated(), tmdb.getIndianShows()
+                    ]);
+                    pool = [...trending, ...popular, ...topRated, ...indianShows].filter(i => i.media_type === 'tv' || i.name);
+                }
 
-                let pool = [...trending, ...popular, ...topRated, ...indianMovies, ...indianShows]
+                pool = pool
                     .filter(Boolean)
                     .filter(i => i.overview && i.overview.length > 50); // Ensure they have a decent description
 
@@ -51,10 +118,6 @@ export default function JudgeByParaModal({ isOpen, onClose }) {
                 setIsLoading(false);
             }
         };
-
-        fetchPool();
-    }, [isOpen]);
-
     const handleNext = () => {
         setIsFlipping(true);
         setTimeout(() => {
@@ -93,7 +156,7 @@ export default function JudgeByParaModal({ isOpen, onClose }) {
                     </div>
                     <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight uppercase italic">Judge By Para</h2>
                     <p className="text-text-secondary font-medium text-base sm:text-lg max-w-md mx-auto">
-                        Read the description. If you like what it says, discover what it is!
+                        {step === 'select' ? "Choose what you want to judge tonight." : step === 'list-select' ? "Select a list to pull options from." : "Read the description. If you like what it says, discover what it is!"}
                     </p>
                 </div>
 
@@ -105,6 +168,47 @@ export default function JudgeByParaModal({ isOpen, onClose }) {
                             <div className="h-4 w-4/6 bg-white/10 rounded-md"></div>
                             <div className="h-4 w-1/2 bg-white/10 rounded-md"></div>
                         </div>
+                    </div>
+                ) : step === 'select' ? (
+                    <div className="flex-1 flex flex-col items-center justify-center w-full min-h-[200px] gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                        <button 
+                            onClick={() => fetchPool('movie')}
+                            className="w-full max-w-sm px-6 py-4 bg-surface hover:bg-white/10 border border-white/5 rounded-2xl text-white font-bold text-lg transition-all hover:scale-[1.02]"
+                        >
+                            🎬 Movies
+                        </button>
+                        <button 
+                            onClick={() => fetchPool('show')}
+                            className="w-full max-w-sm px-6 py-4 bg-surface hover:bg-white/10 border border-white/5 rounded-2xl text-white font-bold text-lg transition-all hover:scale-[1.02]"
+                        >
+                            📺 TV Shows
+                        </button>
+                        {user && (
+                            <button 
+                                onClick={handleOpenListSelect}
+                                className="w-full max-w-sm px-6 py-4 bg-primary/20 hover:bg-primary/40 border border-primary/50 rounded-2xl text-primary-light font-bold text-lg transition-all hover:scale-[1.02]"
+                            >
+                                📚 From My Lists
+                            </button>
+                        )}
+                    </div>
+                ) : step === 'list-select' ? (
+                    <div className="flex-1 flex flex-col items-center w-full min-h-[200px] gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500 max-h-[400px] overflow-y-auto custom-scrollbar px-4">
+                        <button onClick={() => fetchPoolFromList('status', 'plan_to_watch')} className="w-full max-w-md px-6 py-4 bg-surface hover:bg-white/10 border border-white/5 rounded-xl text-white font-bold transition-all text-left">
+                            🕒 Watchlist
+                        </button>
+                        <button onClick={() => fetchPoolFromList('status', 'watched')} className="w-full max-w-md px-6 py-4 bg-surface hover:bg-white/10 border border-white/5 rounded-xl text-white font-bold transition-all text-left">
+                            ✅ Watched
+                        </button>
+                        <button onClick={() => fetchPoolFromList('status', 'favorite')} className="w-full max-w-md px-6 py-4 bg-surface hover:bg-white/10 border border-white/5 rounded-xl text-white font-bold transition-all text-left">
+                            ⭐ Favorites
+                        </button>
+                        {customLists.map(list => (
+                            <button key={list.id} onClick={() => fetchPoolFromList('custom', list.id)} className="w-full max-w-md px-6 py-4 bg-surface hover:bg-white/10 border border-white/5 rounded-xl text-white font-bold transition-all text-left truncate">
+                                📁 {list.name}
+                            </button>
+                        ))}
+                        <button onClick={() => setStep('select')} className="mt-4 text-text-secondary hover:text-white transition-colors">Back</button>
                     </div>
                 ) : !currentItem ? (
                     <div className="flex-1 flex flex-col items-center justify-center w-full text-center">

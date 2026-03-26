@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { Film, LogOut, Search, X } from 'lucide-react'
+import { Film, LogOut, Search, X, User } from 'lucide-react'
 import SearchBar from './SearchBar'
 import { useAuth } from '../../context/AuthContext'
 
@@ -86,6 +86,14 @@ export default function Navbar() {
                                 </div>
                                 {showProfileMenu && (
                                     <div className="absolute right-0 mt-3 w-48 rounded-xl shadow-2xl bg-surface-dark backdrop-blur-md border border-white/10 py-1 z-50 overflow-hidden transform opacity-100 scale-100 transition-all duration-200">
+                                        <Link
+                                            to="/profile"
+                                            onClick={() => setShowProfileMenu(false)}
+                                            className="w-full flex items-center gap-3 px-4 py-3 text-sm text-text-secondary font-medium hover:text-white hover:bg-white/5 transition-colors border-b border-white/5"
+                                        >
+                                            <User className="w-4 h-4" />
+                                            Profile & Stats
+                                        </Link>
                                         <button
                                             onClick={() => {
                                                 setShowProfileMenu(false);
