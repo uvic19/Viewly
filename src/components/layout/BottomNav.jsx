@@ -4,7 +4,7 @@ import { Home, List, Users, Compass } from 'lucide-react';
 
 export default function BottomNav() {
     return (
-        <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-100 bg-background-dark/80 backdrop-blur-xl border-t border-white/5 pb-safe">
+        <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-100 bg-background-dark border-t border-border-color pb-safe">
             <div className="flex items-center justify-around h-16">
                 <NavLink
                     to="/"

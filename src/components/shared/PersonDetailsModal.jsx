@@ -4,9 +4,11 @@ import { tmdb, TMDB_IMAGE_SIZES } from '../../lib/tmdb';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { BookmarkCheck } from 'lucide-react';
+import { useModal } from '../../context/ModalContext';
 
 export default function PersonDetailsModal({ personData, isOpen, onClose, onMovieSelect }) {
     const { user } = useAuth();
+    const { openStreamingModal } = useModal();
     const [credits, setCredits] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [userTmdbIds, setUserTmdbIds] = useState(new Set());
@@ -66,7 +68,7 @@ export default function PersonDetailsModal({ personData, isOpen, onClose, onMovi
         <div className="fixed inset-0 z-300 flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-8 bg-black/95">
             <div className="fixed inset-0" onClick={onClose}></div>
 
-            <div className="relative w-full max-w-6xl bg-[#12141c] rounded-t-3xl sm:rounded-3xl shadow-2xl border-t sm:border border-white/10 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-8 sm:zoom-in-95 duration-300 max-h-[92vh]">
+            <div className="relative w-full max-w-6xl bg-surface-dark border-t sm:border border-border-color flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-8 sm:zoom-in-95 duration-300 max-h-[92vh]">
                 <button
                     onClick={onClose}
                     className="absolute top-4 right-4 z-50 p-2.5 rounded-full bg-black/60 text-white hover:bg-black/90 transition-all border border-white/10"
@@ -74,10 +76,10 @@ export default function PersonDetailsModal({ personData, isOpen, onClose, onMovi
                     <X className="w-5 h-5" />
                 </button>
 
-                <div className="flex flex-col md:flex-row h-full overflow-hidden">
+                <div className="flex flex-col md:flex-row h-full overflow-y-auto md:overflow-hidden">
                     {/* Person Info Side */}
-                    <div className="w-full md:w-[30%] shrink-0 bg-surface-dark border-r border-white/5 flex flex-col items-center p-8 pt-12 space-y-6 overflow-y-auto">
-                        <div className="w-40 h-40 md:w-48 md:h-48 rounded-full overflow-hidden border-4 border-primary/20 shadow-2xl shrink-0">
+                    <div className="w-full md:w-[30%] shrink-0 bg-surface-dark md:border-r border-white/5 flex flex-col items-center p-8 pt-12 space-y-6 md:overflow-y-auto">
+                        <div className="w-40 h-40 md:w-48 md:h-48 overflow-hidden border-2 border-primary shrink-0">
                             {personData.profile_path ? (
                                 <img
                                     src={tmdb.getImageUrl(personData.profile_path, 'w500')}
@@ -113,7 +115,7 @@ export default function PersonDetailsModal({ personData, isOpen, onClose, onMovi
                             </span>
                         </div>
 
-                        <div className="flex-1 overflow-y-auto p-6 md:p-8">
+                        <div className="flex-1 md:overflow-y-auto p-6 md:p-8">
                             {isLoading ? (
                                 <div className="grid grid-cols-2 xs:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
                                     {[...Array(8)].map((_, i) => (
@@ -135,19 +137,16 @@ export default function PersonDetailsModal({ personData, isOpen, onClose, onMovi
                                                 key={item.id}
                                                 onClick={(e) => {
                                                     if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
-                                                        const itemName = item.title || item.name;
-                                                        if (itemName) {
-                                                            window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
-                                                        }
+                                                        openStreamingModal(item);
                                                         return;
                                                     }
                                                     onMovieSelect(item);
                                                 }}
                                                 className="group cursor-pointer space-y-3"
                                             >
-                                                <div className={`relative aspect-2/3 rounded-xl overflow-hidden bg-surface-dark shadow-lg transition-all duration-500 group-hover:-translate-y-2 ${inWatchlist ? 'ring-2 ring-primary shadow-primary/30' : 'group-hover:shadow-primary/20'}`}>
+                                                <div className={`relative aspect-2/3 overflow-hidden bg-surface-dark border border-border-color transition-all duration-300 group-hover:scale-[1.02] ${inWatchlist ? 'border-primary' : 'group-hover:border-white'}`}>
                                                     {inWatchlist && (
-                                                        <div className="absolute top-2 right-2 bg-primary text-white text-[9px] font-bold px-2 py-0.5 rounded-full z-10 shadow-lg flex items-center gap-1 border border-white/20 uppercase tracking-widest">
+                                                        <div className="absolute top-2 right-2 bg-primary text-primary-content text-[9px] font-bold px-2 py-0.5 z-10 flex items-center gap-1 uppercase tracking-widest">
                                                             <BookmarkCheck className="w-3 h-3" />
                                                             In List
                                                         </div>
@@ -161,7 +160,7 @@ export default function PersonDetailsModal({ personData, isOpen, onClose, onMovi
                                                     ) : (
                                                         <div className="w-full h-full flex items-center justify-center bg-white/5 text-white/10 italic text-[10px]">No Poster</div>
                                                     )}
-                                                    <div className="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3">
+                                                    <div className="absolute inset-0 bg-black/80 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3 border-t border-primary mt-auto h-1/3 bottom-0 top-auto">
                                                         <div className="flex items-center gap-1.5 text-amber-500">
                                                             <Star className="w-3 h-3 fill-amber-500" />
                                                             <span className="text-[10px] font-black text-white">{item.vote_average?.toFixed(1) || 'N/A'}</span>

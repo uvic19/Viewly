@@ -10,11 +10,11 @@ export default function MovieDetailsModal({ isOpen = true, onClose }) {
             <div className="absolute inset-0" onClick={onClose}></div>
 
             {/* Modal Content */}
-            <div className="relative flex flex-col md:flex-row w-full max-w-4xl bg-surface-dark rounded-2xl overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <div className="relative flex flex-col md:flex-row w-full max-w-4xl bg-surface-dark rounded-2xl overflow-hidden border border-white/5 animate-in fade-in zoom-in-95 duration-200">
 
                 {/* Left Column: Poster Area */}
                 <div className="md:w-2/5 p-6 md:p-8 flex flex-col items-center justify-center bg-background-dark border-r border-white/5">
-                    <div className="w-full max-w-[240px] aspect-2/3 rounded-xl overflow-hidden shadow-2xl shadow-black/80 bg-surface-hover relative">
+                    <div className="w-full max-w-[240px] aspect-2/3 rounded-xl overflow-hidden bg-surface-hover relative">
                         {/* Placeholder image for Inception poster */}
                         <div
                             className="absolute inset-0 bg-cover bg-center"
@@ -26,7 +26,7 @@ export default function MovieDetailsModal({ isOpen = true, onClose }) {
                         </div>
                     </div>
 
-                    <button className="mt-8 w-full max-w-[240px] flex items-center justify-center gap-2 bg-white text-black py-3.5 rounded-full font-bold text-sm hover:bg-white/90 transition-colors shadow-lg">
+                    <button className="mt-8 w-full max-w-[240px] flex items-center justify-center gap-2 bg-white text-black py-3.5 rounded-full font-bold text-sm hover:bg-white/90 transition-colors">
                         <Play className="w-4 h-4 fill-black" />
                         Watch Trailer
                     </button>
@@ -53,9 +53,9 @@ export default function MovieDetailsModal({ isOpen = true, onClose }) {
                     <h2 className="text-4xl lg:text-[40px] font-bold text-white tracking-tight mb-4">Inception</h2>
 
                     <div className="flex items-center gap-4 text-sm font-medium text-text-secondary mb-8">
-                        <div className="flex items-center gap-1.5 text-yellow-500">
-                            <Star className="w-4 h-4 fill-yellow-500" />
-                            <span>8.8</span>
+                        <div className="flex items-center gap-1.5 text-amber-500">
+                            <Star className="w-4 h-4 fill-amber-500" />
+                            <span className="font-bold text-lg">8.8</span>
                         </div>
                         <span>2010</span>
                         <span>2h 28m</span>
@@ -76,7 +76,7 @@ export default function MovieDetailsModal({ isOpen = true, onClose }) {
                                     <button
                                         key={num}
                                         className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold transition-all ${num === 1
-                                            ? 'text-primary bg-primary/10 shadow-sm'
+                                            ? 'text-primary bg-primary/10'
                                             : 'text-text-secondary hover:text-white hover:bg-white/5'
                                             }`}
                                     >
@@ -99,9 +99,9 @@ export default function MovieDetailsModal({ isOpen = true, onClose }) {
                     {/* Bottom Row - Social / Upvotes */}
                     <div className="flex items-center justify-between mt-10 pt-6 border-t border-white/5">
                         <div className="flex -space-x-2">
-                            <div className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center text-xs font-bold text-white ring-2 ring-surface-dark z-30 shadow-md">N</div>
-                            <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-xs font-bold text-white ring-2 ring-surface-dark z-20 shadow-md">P</div>
-                            <button className="h-8 px-3 rounded-full bg-white/10 flex items-center justify-center text-xs font-medium text-white/70 ring-2 ring-surface-dark hover:bg-white/20 transition-colors z-10 shadow-md">
+                            <div className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center text-xs font-bold text-white ring-2 ring-surface-dark z-30">N</div>
+                            <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-xs font-bold text-white ring-2 ring-surface-dark z-20">P</div>
+                            <button className="h-8 px-3 rounded-full bg-white/10 flex items-center justify-center text-xs font-medium text-white/70 ring-2 ring-surface-dark hover:bg-white/20 transition-colors z-10">
                                 +2 More
                             </button>
                         </div>

@@ -15,43 +15,64 @@ import { ModalProvider, useModal } from './context/ModalContext'
 import MovieDetailsModal from './components/shared/MovieDetailsModal'
 import PersonDetailsModal from './components/shared/PersonDetailsModal'
 
+import StreamingModal from './components/shared/StreamingModal'
+
 function ModalRoot() {
-  const { isModalOpen, selectedMovie, closeModal, handleAddTitle, handleRemoveTitle, addingId, user, openModal } = useModal();
-
-  if (!isModalOpen && !selectedMovie) return null;
-
-  if (selectedMovie?.media_type === 'person') {
-    return (
-      <PersonDetailsModal
-        isOpen={isModalOpen}
-        onClose={closeModal}
-        personData={selectedMovie}
-        onMovieSelect={(movie) => {
-          closeModal();
-          setTimeout(() => {
-            openModal(movie);
-          }, 300);
-        }}
-      />
-    );
-  }
+  const { 
+    isModalOpen, 
+    selectedMovie, 
+    closeModal, 
+    handleAddTitle, 
+    handleRemoveTitle, 
+    addingId, 
+    user, 
+    openModal,
+    streamingMovie,
+    closeStreamingModal 
+  } = useModal();
 
   return (
-    <MovieDetailsModal
-      isOpen={isModalOpen}
-      onClose={closeModal}
-      titleData={selectedMovie}
-      onAdd={handleAddTitle}
-      onRemove={handleRemoveTitle}
-      addingId={addingId}
-      user={user}
-    />
+    <>
+      {(isModalOpen || selectedMovie) && (
+        selectedMovie?.media_type === 'person' ? (
+          <PersonDetailsModal
+            isOpen={isModalOpen}
+            onClose={closeModal}
+            personData={selectedMovie}
+            onMovieSelect={(movie) => {
+              closeModal();
+              setTimeout(() => {
+                openModal(movie);
+              }, 300);
+            }}
+          />
+        ) : (
+          <MovieDetailsModal
+            isOpen={isModalOpen}
+            onClose={closeModal}
+            titleData={selectedMovie}
+            onAdd={handleAddTitle}
+            onRemove={handleRemoveTitle}
+            addingId={addingId}
+            user={user}
+          />
+        )
+      )}
+      
+      {streamingMovie && (
+        <StreamingModal 
+          isOpen={!!streamingMovie}
+          onClose={closeStreamingModal}
+          movie={streamingMovie}
+        />
+      )}
+    </>
   );
 }
 
 function AppContent() {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-50 font-sans selection:bg-indigo-500/30">
+    <div className="min-h-screen bg-background-dark text-text-primary font-sans selection:bg-primary selection:text-primary-content">
       <Navbar />
       <main className="w-full pb-20 lg:pb-0">
         <Routes>

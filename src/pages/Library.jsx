@@ -99,7 +99,7 @@ export default function Library() {
 
                 <button
                     onClick={() => setIsRouletteOpen(true)}
-                    className="group relative overflow-hidden rounded-2xl bg-primary/10 hover:bg-primary border border-primary/30 hover:border-primary px-5 py-3 sm:px-6 sm:py-4 shadow-primary/10 hover:shadow-primary/30 transition-all hover:-translate-y-1 flex items-center justify-center gap-3 w-full sm:w-auto"
+                    className="group relative overflow-hidden rounded-2xl bg-surface-dark hover:bg-surface-hover border border-white/5 hover:border-white/20 px-5 py-3 sm:px-6 sm:py-4 transition-all flex items-center justify-center gap-3 w-full sm:w-auto"
                 >
                     <Dices className="w-5 h-5 sm:w-6 sm:h-6 text-primary group-hover:text-white transition-colors" />
                     <span className="font-black text-primary group-hover:text-white transition-colors text-base sm:text-lg tracking-wide uppercase">Random Pick</span>
@@ -116,7 +116,7 @@ export default function Library() {
                         <Link
                             key={list.id}
                             to={`/library/${list.id}`}
-                            className="group relative overflow-hidden rounded-3xl p-6 bg-surface-dark border border-white/5 hover:border-white/20 transition-all flex items-center justify-between hover:bg-surface-hover hover:-translate-y-1 hover:shadow-2xl shadow-black/50"
+                            className="group relative overflow-hidden rounded-3xl p-6 bg-surface-dark border border-white/5 hover:border-white/20 transition-all flex items-center justify-between hover:bg-surface-hover"
                         >
                             <div className="flex items-center gap-5">
                                 <div className={`w-14 h-14 rounded-2xl flex items-center justify-center border ${list.color}`}>
@@ -175,7 +175,7 @@ export default function Library() {
                             <Link
                                 key={list.id}
                                 to={`/library/${list.id}`}
-                                className="group relative overflow-hidden rounded-3xl p-6 bg-surface-dark border border-white/5 hover:border-primary/30 transition-all flex items-center justify-between hover:bg-surface-hover hover:-translate-y-1 hover:shadow-2xl shadow-black/50"
+                                className="group relative overflow-hidden rounded-3xl p-6 bg-surface-dark border border-white/5 hover:border-primary/30 transition-all flex items-center justify-between hover:bg-surface-hover"
                             >
                                 <div className="flex items-center gap-5">
                                     <div className="w-14 h-14 rounded-2xl flex items-center justify-center border border-primary/30 bg-primary/10 text-primary">

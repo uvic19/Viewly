@@ -36,10 +36,9 @@ const MovieRow = ({ title, icon: Icon, movies, onOpen, onAdd, onWatched, addingI
                 </div>
             </div>
 
-            {/* Left Scroll Button */}
             <button
                 onClick={() => scroll('left')}
-                className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-40 h-12 w-12 items-center justify-center bg-black/60 rounded-full opacity-0 transition-all duration-500 hover:bg-primary hover:text-white group-hover/row:translate-x-4 group-hover/row:opacity-100 hidden md:flex backdrop-blur-md border border-white/10"
+                className="absolute left-0 top-1/2 -translate-y-1/2 z-40 h-10 w-10 items-center justify-center bg-surface-dark opacity-0 transition-opacity duration-300 hover:bg-primary hover:text-primary-content group-hover/row:opacity-100 hidden md:flex border border-border-color"
             >
                 <ChevronLeft className="w-6 h-6 text-white" />
             </button>
@@ -61,10 +60,9 @@ const MovieRow = ({ title, icon: Icon, movies, onOpen, onAdd, onWatched, addingI
                 ))}
             </div>
 
-            {/* Right Scroll Button */}
             <button
                 onClick={() => scroll('right')}
-                className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-40 h-12 w-12 items-center justify-center bg-black/60 rounded-full opacity-0 transition-all duration-500 hover:bg-primary hover:text-white group-hover/row:-translate-x-4 group-hover/row:opacity-100 hidden md:flex backdrop-blur-md border border-white/10"
+                className="absolute right-0 top-1/2 -translate-y-1/2 z-40 h-10 w-10 items-center justify-center bg-surface-dark opacity-0 transition-opacity duration-300 hover:bg-primary hover:text-primary-content group-hover/row:opacity-100 hidden md:flex border border-border-color"
             >
                 <ChevronRight className="w-6 h-6 text-white" />
             </button>
@@ -73,7 +71,7 @@ const MovieRow = ({ title, icon: Icon, movies, onOpen, onAdd, onWatched, addingI
 };
 
 export default function Home() {
-    const { openModal, handleAddTitle, addingId } = useModal();
+    const { openModal, handleAddTitle, addingId, openStreamingModal } = useModal();
     const { user } = useAuth();
 
     const [isJudgeParaOpen, setIsJudgeParaOpen] = useState(false);
@@ -194,7 +192,7 @@ export default function Home() {
 
             {/* Hero Section */}
             <div className="w-full relative mb-12">
-                <div className="relative overflow-hidden bg-surface-dark w-full shadow-2xl min-h-[70vh]">
+                <div className="relative overflow-hidden bg-surface-dark w-full min-h-[70vh] border-b border-border-color">
                     {isLoading ? (
                         <div className="absolute inset-0 flex flex-col justify-end px-6 md:px-10 lg:px-16 py-12 md:py-24 bg-surface-dark">
                             <div className="animate-pulse flex flex-col gap-6 max-w-2xl w-full">
@@ -214,22 +212,19 @@ export default function Home() {
                                 className="absolute inset-0 bg-cover bg-center transition-opacity duration-1000"
                                 style={{ backgroundImage: `url('${tmdb.getImageUrl(heroMovie.backdrop_path, TMDB_IMAGE_SIZES.BACKDROP)}')` }}
                             ></div>
-                            <div className="absolute inset-0 bg-linear-to-r from-background-dark via-background-dark/90 to-transparent"></div>
-                            <div className="absolute inset-0 bg-linear-to-t from-background-dark via-background-dark/20 to-transparent"></div>
+                            <div className="absolute inset-0 bg-black/70"></div>
 
                             <div className="relative flex flex-col items-start justify-end gap-6 px-6 md:px-10 lg:px-16 py-12 md:py-24 h-full min-h-[70vh]">
                                 <div className="space-y-4 max-w-2xl">
-                                    <div className="inline-flex w-fit items-center gap-2 rounded-xl bg-primary/20 px-3 py-1.5 text-xs font-black text-primary backdrop-blur-md border border-primary/20 uppercase tracking-widest">
-                                        <Flame className="w-4 h-4 fill-primary" />
+                                    <div className="inline-flex w-fit items-center gap-2 bg-primary px-3 py-1.5 text-xs font-black text-primary-content uppercase tracking-widest">
+                                        <Flame className="w-4 h-4 fill-primary-content" />
                                         <span>On Fire Today</span>
                                     </div>
-                                    <h1 className="text-4xl xs:text-5xl font-black leading-[1.1] tracking-tighter text-white md:text-6xl lg:text-8xl cursor-pointer hover:text-primary transition-all duration-300 drop-shadow-2xl"
+                                    <h1 className="text-4xl xs:text-5xl font-black leading-[1.1] tracking-tighter text-white md:text-6xl lg:text-8xl cursor-pointer hover:text-primary transition-all duration-300"
                                         onClick={(e) => {
                                             if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
-                                                const itemName = heroMovie.title || heroMovie.name;
-                                                if (itemName) {
-                                                    window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
-                                                }
+                                                const id = heroMovie.id;
+                                                openStreamingModal(heroMovie);
                                                 return;
                                             }
                                             openModal(heroMovie);
@@ -244,16 +239,13 @@ export default function Home() {
                                     <button
                                         onClick={(e) => {
                                             if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
-                                                const itemName = heroMovie.title || heroMovie.name;
-                                                if (itemName) {
-                                                    window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
-                                                }
+                                                openStreamingModal(heroMovie);
                                                 return;
                                             }
                                             openModal(heroMovie);
                                         }}
-                                        className="group flex-1 sm:flex-none flex items-center justify-center gap-3 rounded-2xl bg-white px-10 py-4 text-lg font-black text-background-dark shadow-2xl shadow-white/5 transition-all hover:bg-slate-200 hover:scale-[1.02] active:scale-[0.98]">
-                                        <Play className="w-6 h-6 fill-background-dark" />
+                                        className="group flex-1 sm:flex-none flex items-center justify-center gap-3 bg-white px-10 py-4 text-lg font-black text-black hover:bg-gray-200 transition-colors">
+                                        <Play className="w-6 h-6 fill-black text-black" />
                                         Watch Details
                                     </button>
                                 </div>
@@ -269,9 +261,8 @@ export default function Home() {
                     {/* Judge By Para USP */}
                     <div
                         onClick={() => setIsJudgeParaOpen(true)}
-                        className="group relative overflow-hidden rounded-3xl bg-surface-dark border border-white/5 p-8 sm:p-10 cursor-pointer hover:-translate-y-1 transition-all duration-500 shadow-xl flex flex-col items-start justify-between min-h-[250px]"
+                        className="group relative overflow-hidden bg-surface-dark border border-border-color p-8 sm:p-10 cursor-pointer hover:bg-surface-hover transition-colors duration-300 flex flex-col items-start justify-between min-h-[250px]"
                     >
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/10 transition-colors duration-500"></div>
 
                         <div className="space-y-4 relative z-10 w-full">
                             <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 text-primary mb-6 group-hover:scale-110 transition-transform duration-500">
@@ -297,9 +288,8 @@ export default function Home() {
                                 alert("Please sign in to use the List Roulette.");
                             }
                         }}
-                        className="group relative overflow-hidden rounded-3xl bg-surface-dark border border-white/5 p-8 sm:p-10 cursor-pointer hover:-translate-y-1 transition-all duration-500 shadow-xl flex flex-col items-start justify-between min-h-[250px]"
+                        className="group relative overflow-hidden bg-surface-dark border border-border-color p-8 sm:p-10 cursor-pointer hover:bg-surface-hover transition-colors duration-300 flex flex-col items-start justify-between min-h-[250px]"
                     >
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/10 transition-colors duration-500"></div>
 
                         <div className="space-y-4 relative z-10 w-full">
                             <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 text-primary mb-6 group-hover:scale-110 transition-transform duration-500">
@@ -319,9 +309,8 @@ export default function Home() {
                     {/* Mood Picker USP */}
                     <div
                         onClick={() => setIsMoodPickerOpen(true)}
-                        className="group relative overflow-hidden rounded-3xl bg-surface-dark border border-white/5 p-8 sm:p-10 cursor-pointer hover:-translate-y-1 transition-all duration-500 shadow-xl flex flex-col items-start justify-between min-h-[250px]"
+                        className="group relative overflow-hidden bg-surface-dark border border-border-color p-8 sm:p-10 cursor-pointer hover:bg-surface-hover transition-colors duration-300 flex flex-col items-start justify-between min-h-[250px]"
                     >
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/10 transition-colors duration-500"></div>
 
                         <div className="space-y-4 relative z-10 w-full">
                             <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 text-primary mb-6 group-hover:scale-110 transition-transform duration-500">
@@ -341,9 +330,8 @@ export default function Home() {
                     {/* Give Random USP */}
                     <div
                         onClick={handleHeroRandomPick}
-                        className="group relative overflow-hidden rounded-3xl bg-surface-dark border border-white/5 p-8 sm:p-10 cursor-pointer hover:-translate-y-1 transition-all duration-500 shadow-xl flex flex-col items-start justify-between min-h-[250px]"
+                        className="group relative overflow-hidden bg-surface-dark border border-border-color p-8 sm:p-10 cursor-pointer hover:bg-surface-hover transition-colors duration-300 flex flex-col items-start justify-between min-h-[250px]"
                     >
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/10 transition-colors duration-500"></div>
 
                         <div className="space-y-4 relative z-10 w-full">
                             <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 text-primary mb-6 group-hover:scale-110 transition-transform duration-500">

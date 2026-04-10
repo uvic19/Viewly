@@ -101,7 +101,7 @@ function FilterSection({ title, options, active, onSelect, isCollapsed, onToggle
 export default function ListDetails() {
     const { id } = useParams()
     const { user } = useAuth()
-    const { openModal } = useModal()
+    const { openModal, openStreamingModal } = useModal()
     const navigate = useNavigate()
 
     const [listData, setListData] = useState(null)
@@ -333,7 +333,7 @@ export default function ListDetails() {
         <div className="flex flex-col lg:flex-row min-h-screen pt-4 md:pt-8 pb-20 fade-in px-4 lg:px-8 max-w-[1600px] mx-auto gap-8">
             {/* Sidebar Filters */}
             <aside className="w-full lg:w-72 shrink-0 lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)] order-2 lg:order-1">
-                <div className="bg-surface-dark border border-white/5 rounded-2xl p-6 shadow-xl backdrop-blur-md h-full overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 hover:scrollbar-thumb-white/20">
+                <div className="bg-surface-dark border border-white/5 rounded-2xl p-6 backdrop-blur-md h-full overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 hover:scrollbar-thumb-white/20">
                     <div className="flex items-center gap-3 mb-6">
                         <SlidersHorizontal className="w-6 h-6 text-primary" />
                         <h2 className="text-xl font-bold">Filter List</h2>
@@ -535,17 +535,15 @@ export default function ListDetails() {
                                 key={item.id}
                                 onClick={(e) => {
                                     if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
-                                        const itemName = item.titles?.title;
-                                        if (itemName) {
-                                            window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
-                                        }
+                                        const id = item.titles?.tmdb_id;
+                                        openStreamingModal({ ...item.titles, id, media_type: item.titles?.type });
                                         return;
                                     }
                                     openModal({ ...item.titles, id: item.titles.tmdb_id, media_type: item.titles.type });
                                 }}
                                 className={`group relative transition-all cursor-pointer ${viewMode === 'list' ? 'flex items-center gap-6 p-4 bg-surface-dark rounded-2xl hover:bg-surface-hover border border-white/5' : ''}`}
                             >
-                                <div className={`relative overflow-hidden rounded-xl bg-surface-dark shadow-md transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-xl group-hover:shadow-primary/10 ${viewMode === 'list' ? 'w-24 aspect-2/3 shrink-0' : 'aspect-2/3 w-full'}`}>
+                                <div className={`relative overflow-hidden rounded-xl bg-surface-dark transition-all duration-300 group-hover:-translate-y-2 ${viewMode === 'list' ? 'w-24 aspect-2/3 shrink-0' : 'aspect-2/3 w-full'}`}>
                                     {item.titles.poster_url ? (
                                         <img
                                             src={item.titles.poster_url}
@@ -575,7 +573,7 @@ export default function ListDetails() {
                                     {id !== 'watched' && (
                                         <button
                                             onClick={(e) => handleToggleWatched(e, item)}
-                                            className="p-2 rounded-xl bg-black/60 backdrop-blur-md hover:bg-green-500 text-white/70 hover:text-white transition-all shadow-lg border border-white/10"
+                                            className="p-2 rounded-xl bg-black/60 backdrop-blur-md hover:bg-green-500 text-white/70 hover:text-white transition-all border border-white/10"
                                             title="Mark as watched"
                                         >
                                             <Check className="w-4 h-4" />
@@ -583,7 +581,7 @@ export default function ListDetails() {
                                     )}
                                     <button
                                         onClick={(e) => handleRemoveItem(e, item)}
-                                        className="p-2 rounded-xl bg-black/60 backdrop-blur-md hover:bg-red-500/90 text-white/70 hover:text-white transition-all shadow-lg border border-white/10"
+                                        className="p-2 rounded-xl bg-black/60 backdrop-blur-md hover:bg-red-500/90 text-white/70 hover:text-white transition-all border border-white/10"
                                         title="Remove from list"
                                     >
                                         <Trash2 className="w-4 h-4" />

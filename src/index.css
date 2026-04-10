@@ -1,16 +1,17 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;900&display=swap');
 @import "tailwindcss";
 
 @theme {
-    --font-display: "Manrope", sans-serif;
-    --color-primary: #2b6cee;
+    --font-display: "Outfit", sans-serif;
+    --color-primary: #3b82f6; /* Modern flat blue accent for contrast */
     --color-primary-content: #ffffff;
-    --color-primary-dark: #1a4fb0;
+    --color-primary-dark: #2563eb;
     --color-background-light: #f6f6f8;
-    --color-background-dark: #0a0c10;
+    --color-background-dark: #000000; /* Pure black */
     --color-surface-light: #ffffff;
-    --color-surface-dark: #12141a;
-    --color-surface-hover: #1c1f26;
-    --color-text-primary: #f6f6f8;
+    --color-surface-dark: #111111; /* Flat dark gray */
+    --color-surface-hover: #1a1a1a;
+    --color-text-primary: #ffffff;
     --color-text-secondary: #a1a1aa;
     --color-border-color: #27272a;
 

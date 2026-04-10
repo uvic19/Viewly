@@ -8,7 +8,16 @@ export function ModalProvider({ children }) {
     const [selectedMovie, setSelectedMovie] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [addingId, setAddingId] = useState(null);
+    const [streamingMovie, setStreamingMovie] = useState(null);
     const { user } = useAuth();
+
+    const openStreamingModal = useCallback((movie) => {
+        setStreamingMovie(movie);
+    }, []);
+
+    const closeStreamingModal = useCallback(() => {
+        setStreamingMovie(null);
+    }, []);
 
     const openModal = useCallback((movie) => {
         setSelectedMovie(movie);
@@ -106,7 +115,10 @@ export function ModalProvider({ children }) {
             closeModal,
             handleAddTitle,
             handleRemoveTitle,
-            user
+            user,
+            streamingMovie,
+            openStreamingModal,
+            closeStreamingModal
         }}>
             {children}
         </ModalContext.Provider>

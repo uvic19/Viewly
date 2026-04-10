@@ -128,7 +128,7 @@ export default function Search() {
                             <button
                                 key={btn.id}
                                 onClick={() => setFilter(btn.id)}
-                                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${filter === btn.id ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'text-text-secondary hover:text-white hover:bg-white/5'}`}
+                                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${filter === btn.id ? 'bg-primary text-white' : 'text-text-secondary hover:text-white hover:bg-white/5'}`}
                             >
                                 <btn.icon className="w-4 h-4" />
                                 {btn.label}

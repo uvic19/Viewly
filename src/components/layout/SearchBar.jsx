@@ -10,7 +10,7 @@ export default function SearchBar({ onSelect }) {
     const [isLoading, setIsLoading] = useState(false);
     const [isFuzzy, setIsFuzzy] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
-    const { openModal, handleAddTitle, addingId, user } = useModal();
+    const { openModal, handleAddTitle, addingId, user, openStreamingModal } = useModal();
     const searchRef = useRef(null);
     const debounceTimeout = useRef(null);
     const navigate = useNavigate();
@@ -110,10 +110,7 @@ export default function SearchBar({ onSelect }) {
                                     key={item.id}
                                     onClick={(e) => {
                                         if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
-                                            const itemName = item.title || item.name;
-                                            if (itemName) {
-                                                window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
-                                            }
+                                            openStreamingModal(item);
                                             return;
                                         }
                                         // Ensure media_type is explicitly preserved or set

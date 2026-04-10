@@ -21,7 +21,7 @@ export default function Navbar() {
     }, [])
 
     return (
-        <nav className="sticky top-0 z-50 w-full border-b border-white/5 bg-background-dark/80 backdrop-blur-md pt-safe">
+        <nav className="sticky top-0 z-50 w-full border-b border-border-color bg-background-dark pt-safe">
             <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-4 md:px-6">
                 <div className="flex items-center gap-4 md:gap-8 flex-1 min-w-0">
                     <Link className="flex items-center gap-2 transition-opacity hover:opacity-80 shrink-0" to="/">
@@ -76,16 +76,16 @@ export default function Navbar() {
                         {user ? (
                             <div className="relative group cursor-pointer" ref={menuRef}>
                                 <div
-                                    className="h-9 w-9 rounded-full bg-linear-to-tr from-blue-500 to-cyan-400 p-[2px]"
+                                    className="h-9 w-9 rounded-full border-2 border-primary"
                                     onClick={() => setShowProfileMenu(!showProfileMenu)}
                                 >
                                     <div
-                                        className="h-full w-full rounded-full bg-background-dark bg-cover bg-center"
+                                        className="h-full w-full rounded-full bg-surface-dark bg-cover bg-center"
                                         style={{ backgroundImage: user.user_metadata?.avatar_url ? `url('${user.user_metadata.avatar_url}')` : "url('https://lh3.googleusercontent.com/aida-public/AB6AXuD22UXa19q6juUhroXWi_6zBno1_1FHxRSiNxyIvuIBkWLqyPTVXof8d8ZnFRdNIhOWuMB5255CaywncSnoJHABt_nrcSuEYPl4w8brssS5B_ks3-Ix4EXOT7VugKhnpIqj7GRYDn-GpbT2gjjoUfP9FZvnwkeyKF2WeduJTjWixbkkSJOsKW_WdhEZHMv6TjblX8HM7ETy6ZuPyo05taJ0IdHFzu1rnbxIxQWYKHLB0xUXNHLiFj_ciM0dRaHSpHOEprComYhRub4')" }}
                                     ></div>
                                 </div>
                                 {showProfileMenu && (
-                                    <div className="absolute right-0 mt-3 w-48 rounded-xl shadow-2xl bg-surface-dark backdrop-blur-md border border-white/10 py-1 z-50 overflow-hidden transform opacity-100 scale-100 transition-all duration-200">
+                                    <div className="absolute right-0 mt-3 w-48 bg-surface-dark border border-border-color py-1 z-50 overflow-hidden transform opacity-100 scale-100 transition-all duration-200">
                                         <Link
                                             to="/profile"
                                             onClick={() => setShowProfileMenu(false)}
@@ -108,7 +108,7 @@ export default function Navbar() {
                                 )}
                             </div>
                         ) : (
-                            <Link to="/login" className="rounded-full bg-primary px-6 py-2 text-sm font-bold text-white transition-all hover:bg-primary-dark hover:shadow-lg hover:shadow-primary/20">
+                            <Link to="/login" className="bg-primary px-6 py-2 text-sm font-bold text-primary-content transition-all hover:bg-primary-dark">
                                 Sign In
                             </Link>
                         )}
@@ -117,7 +117,7 @@ export default function Navbar() {
             </div>
             {/* Mobile Search Overlay */}
             {isSearchOpen && (
-                <div className="fixed inset-x-0 top-16 z-140 bg-background-dark/95 backdrop-blur-xl border-b border-white/10 p-4 animate-in slide-in-from-top duration-300 sm:hidden">
+                <div className="fixed inset-x-0 top-16 z-140 bg-background-dark border-b border-border-color p-4 animate-in slide-in-from-top duration-300 sm:hidden">
                     <SearchBar onSelect={() => setIsSearchOpen(false)} />
                 </div>
             )}

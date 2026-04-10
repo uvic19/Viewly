@@ -7,7 +7,7 @@ import { useModal } from '../context/ModalContext';
 
 export default function Rooms() {
     const { user } = useAuth();
-    const { openModal } = useModal();
+    const { openModal, openStreamingModal } = useModal();
 
     // UI State
     const [viewMode, setViewMode] = useState('list'); // 'list' or 'room'
@@ -476,9 +476,8 @@ export default function Rooms() {
                                     <div
                                         key={room.id}
                                         onClick={() => openRoom(room)}
-                                        className="group cursor-pointer bg-surface-dark border border-white/5 hover:border-primary/50 rounded-2xl p-6 flex flex-col justify-between aspect-video transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 relative overflow-hidden"
+                                        className="group cursor-pointer bg-surface-dark border border-white/5 hover:border-primary/50 rounded-2xl p-6 flex flex-col justify-between aspect-video transition-all duration-300 relative overflow-hidden"
                                     >
-                                        <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl group-hover:bg-primary/20 transition-all"></div>
                                         <div className="relative z-10 flex items-start justify-between">
                                             <div className="space-y-1">
                                                 <h3 className="text-xl font-bold text-white group-hover:text-primary transition-colors">{room.name}</h3>
@@ -510,8 +509,7 @@ export default function Rooms() {
                     ) : (
                         <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-8 animate-in fade-in zoom-in duration-700">
                             <div className="relative">
-                                <div className="absolute inset-0 bg-primary/20 blur-[100px] rounded-full"></div>
-                                <div className="relative h-32 w-32 rounded-[40px] bg-linear-to-br from-primary to-primary-dark flex items-center justify-center shadow-2xl shadow-primary/20">
+                                <div className="relative h-32 w-32 rounded-[40px] bg-linear-to-br from-primary to-primary-dark flex items-center justify-center">
                                     <Users className="w-16 h-16 text-white" />
                                 </div>
                                 <div className="absolute -top-2 -right-2 h-10 w-10 rounded-full bg-background-dark border-4 border-background-dark flex items-center justify-center">
@@ -528,7 +526,7 @@ export default function Rooms() {
                             </div>
 
                             <div className="flex flex-col sm:flex-row gap-4 w-full max-w-md">
-                                <button onClick={() => { setShowCreateMenu(!showCreateMenu); setShowJoinMenu(false) }} className="flex-1 flex items-center justify-center gap-2 rounded-2xl bg-primary px-8 py-5 text-lg font-black text-white shadow-xl shadow-primary/25 transition-all hover:bg-primary-dark hover:scale-[1.02] active:scale-[0.98]">
+                                <button onClick={() => { setShowCreateMenu(!showCreateMenu); setShowJoinMenu(false) }} className="flex-1 flex items-center justify-center gap-2 rounded-2xl bg-primary px-8 py-5 text-lg font-black text-white transition-all hover:bg-primary-dark hover:scale-[1.02] active:scale-[0.98]">
                                     <Plus className="w-5 h-5" />
                                     {showCreateMenu ? 'Cancel' : 'Create Room'}
                                 </button>
@@ -685,7 +683,7 @@ export default function Rooms() {
                         </div>
                         {/* Suggestion Dropdown */}
                         {searchQuery && searchResults.length > 0 && !isSearching && (
-                            <div className="absolute top-full left-0 right-0 mt-2 bg-surface-dark/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden">
+                            <div className="absolute top-full left-0 right-0 mt-2 bg-surface-dark/95 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden">
                                 {isSearchFuzzy && (
                                     <div className="px-4 py-2 text-[10px] font-black uppercase tracking-widest text-primary/70 bg-primary/5 flex items-center gap-2 border-b border-white/5">
                                         <Sparkles className="w-3.5 h-3.5" />
@@ -746,12 +744,10 @@ export default function Rooms() {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 {roomTitles.map((title, index) => (
                                     <div key={title.id} className="bg-surface-dark border border-white/5 rounded-2xl p-4 flex gap-4 transition-all hover:bg-surface-hover hover:border-white/10 group">
-                                        <div className="w-16 h-24 sm:w-20 sm:h-28 shrink-0 rounded-xl overflow-hidden bg-black/50 shadow-lg relative cursor-pointer" onClick={(e) => {
+                                        <div className="w-16 h-24 sm:w-20 sm:h-28 shrink-0 rounded-xl overflow-hidden bg-black/50 relative cursor-pointer" onClick={(e) => {
                                             if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
-                                                const itemName = title.title;
-                                                if (itemName) {
-                                                    window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
-                                                }
+                                                const id = title.tmdb_id;
+                                                openStreamingModal({ ...title, id, media_type: title.type });
                                                 return;
                                             }
                                             openModal({ ...title, id: title.tmdb_id, media_type: title.type });
@@ -767,10 +763,8 @@ export default function Rooms() {
                                                 <div className="flex items-start justify-between gap-2">
                                                     <h3 className="font-bold text-lg text-white leading-tight truncate cursor-pointer hover:text-primary" onClick={(e) => {
                                                         if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
-                                                            const itemName = title.title;
-                                                            if (itemName) {
-                                                                window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
-                                                            }
+                                                            const id = title.tmdb_id;
+                                                            openStreamingModal({ ...title, id, media_type: title.type });
                                                             return;
                                                         }
                                                         openModal({ ...title, id: title.tmdb_id, media_type: title.type });

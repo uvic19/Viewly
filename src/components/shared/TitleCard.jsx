@@ -4,7 +4,7 @@ import { useModal } from '../../context/ModalContext';
 import { tmdb, TMDB_IMAGE_SIZES } from '../../lib/tmdb';
 
 export default function TitleCard({ title, onWatched }) {
-    const { openModal, handleAddTitle, addingId, user } = useModal();
+    const { openModal, handleAddTitle, addingId, user, openStreamingModal } = useModal();
     const item = title;
 
     // Determine the best image path to use
@@ -14,10 +14,7 @@ export default function TitleCard({ title, onWatched }) {
         <div
             onClick={(e) => {
                 if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
-                    const itemName = item.title || item.name;
-                    if (itemName) {
-                        window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
-                    }
+                    openStreamingModal(item);
                     return;
                 }
                 if (item.media_type === 'person') {
@@ -30,7 +27,7 @@ export default function TitleCard({ title, onWatched }) {
             }}
             className="group relative cursor-pointer"
         >
-            <div className="relative aspect-2/3 rounded-2xl overflow-hidden bg-surface-dark shadow-lg transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-2xl group-hover:shadow-primary/20">
+            <div className="relative aspect-2/3 overflow-hidden bg-surface-dark border border-border-color transition-all duration-300 group-hover:scale-[1.02]">
                 {imagePath ? (
                     <img
                         src={tmdb.getImageUrl(imagePath, TMDB_IMAGE_SIZES.POSTER)}
@@ -45,7 +42,7 @@ export default function TitleCard({ title, onWatched }) {
                 )}
 
                 {/* Overlay */}
-                <div className="absolute inset-x-0 bottom-0 p-4 bg-linear-to-t from-black via-black/60 to-transparent translate-y-full group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300">
+                <div className="absolute inset-x-0 bottom-0 p-4 bg-black/90 translate-y-full group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300 border-t border-primary">
                     <div className="flex items-center justify-between mb-1">
                         {item.vote_average ? (
                             <div className="flex items-center gap-1 text-amber-500">

@@ -3,8 +3,10 @@ import { X, Star, Calendar, Clock, Play, Plus, Check, List, ChevronDown, Loader2
 import { tmdb } from '../../lib/tmdb';
 import { supabase } from '../../lib/supabase';
 import PersonDetailsModal from './PersonDetailsModal';
+import { useModal } from '../../context/ModalContext';
 
 export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, onRemove, addingId, user }) {
+    const { openStreamingModal } = useModal();
     const [details, setDetails] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [userStatus, setUserStatus] = useState(null);
@@ -224,7 +226,7 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
             ></div>
 
             <div
-                className="relative w-full max-w-7xl bg-[#12141c] rounded-t-3xl sm:rounded-3xl shadow-2xl border-t sm:border border-white/10 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-8 sm:zoom-in-95 duration-300"
+                className="relative w-full max-w-7xl bg-surface-dark border-t sm:border border-border-color flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-8 sm:zoom-in-95 duration-300"
                 style={{ height: 'auto', maxHeight: '92vh' }}
             >
                 <button
@@ -270,10 +272,9 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
                                     className="w-full h-full object-cover cursor-pointer"
                                     onClick={(e) => {
                                         if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
-                                            const itemName = details.title || details.name;
-                                            if (itemName) {
-                                                window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
-                                            }
+                                            const type = details.title ? 'movie' : 'tv';
+                                            const id = details.id;
+                                            openStreamingModal({ ...details, id, media_type: type });
                                         }
                                     }}
                                 />
@@ -295,10 +296,9 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
                                         className="w-full h-full object-cover object-top absolute inset-0 cursor-pointer"
                                         onClick={(e) => {
                                             if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
-                                                const itemName = details.title || details.name;
-                                                if (itemName) {
-                                                    window.open(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(itemName)}`, '_blank');
-                                                }
+                                                const type = details.title ? 'movie' : 'tv';
+                                                const id = details.id;
+                                                openStreamingModal({ ...details, id, media_type: type });
                                             }
                                         }}
                                     />
@@ -307,7 +307,7 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
                                         <span className="text-white/20">No Image</span>
                                     </div>
                                 )}
-                                <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-[#12141c] via-[#12141c]/60 to-transparent h-20"></div>
+                                <div className="absolute inset-x-0 bottom-0 bg-black/80 h-20"></div>
                             </div>
 
                             <div className="p-4 sm:p-6 md:p-10 flex flex-col flex-1">
@@ -423,9 +423,9 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
                                                 <button
                                                     onClick={() => handleStatusClick('plan_to_watch')}
                                                     disabled={addingId === titleData.id}
-                                                    className={`flex-2 flex items-center justify-center gap-3 rounded-2xl px-8 py-5 text-base font-black transition-all shadow-xl hover:scale-[1.02] active:scale-[0.98] ${userStatus === 'plan_to_watch' || addingId === titleData.id
-                                                        ? 'bg-green-500 text-white shadow-green-500/20'
-                                                        : 'bg-primary text-white shadow-primary/30 hover:bg-primary-dark'
+                                                    className={`flex-2 flex items-center justify-center gap-3 px-8 py-5 text-base font-black transition-all hover:scale-[1.02] active:scale-[0.98] ${userStatus === 'plan_to_watch' || addingId === titleData.id
+                                                        ? 'bg-green-500 text-white'
+                                                        : 'bg-primary text-primary-content hover:bg-primary-dark'
                                                         }`}
                                                 >
                                                     {userStatus === 'plan_to_watch' || addingId === titleData.id ? (
@@ -441,9 +441,9 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
                                                     onClick={() => handleStatusClick('watched')}
                                                     disabled={addingId === titleData.id}
                                                     title="Mark as Watched"
-                                                    className={`flex-1 flex items-center justify-center gap-2 rounded-2xl border px-6 py-5 text-sm font-bold transition-all active:scale-[0.95] ${userStatus === 'watched'
-                                                        ? 'bg-green-500/20 text-green-500 border-green-500/50 hover:bg-green-500/30 font-black'
-                                                        : 'bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-green-400 hover:border-green-400/30'
+                                                    className={`flex-1 flex items-center justify-center gap-2 border px-6 py-5 text-sm font-bold transition-all active:scale-[0.95] ${userStatus === 'watched'
+                                                        ? 'bg-green-500 text-white border-green-500 font-black'
+                                                        : 'bg-surface-dark border-border-color text-text-primary hover:bg-surface-hover hover:text-green-400 hover:border-green-400'
                                                         }`}
                                                 >
                                                     <Check className="w-5 h-5" />
@@ -455,9 +455,9 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
                                                     onClick={() => handleStatusClick('favorite')}
                                                     disabled={addingId === titleData.id}
                                                     title="Add to Favorites"
-                                                    className={`flex-1 flex items-center justify-center gap-2 rounded-2xl border px-6 py-5 text-sm font-bold transition-all active:scale-[0.95] ${userStatus === 'favorite'
-                                                        ? 'bg-pink-500/20 text-pink-500 border-pink-500/50 hover:bg-pink-500/30 font-black'
-                                                        : 'bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-pink-500 hover:border-pink-500/30'
+                                                    className={`flex-1 flex items-center justify-center gap-2 border px-6 py-5 text-sm font-bold transition-all active:scale-[0.95] ${userStatus === 'favorite'
+                                                        ? 'bg-pink-500 text-white border-pink-500 font-black'
+                                                        : 'bg-surface-dark border-border-color text-text-primary hover:bg-surface-hover hover:text-pink-500 hover:border-pink-500'
                                                         }`}
                                                 >
                                                     <Star className="w-5 h-5" />
@@ -468,9 +468,9 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
                                                 <div className="relative flex-1" ref={listMenuRef}>
                                                     <button
                                                         onClick={() => setShowListMenu(!showListMenu)}
-                                                        className={`w-full flex items-center justify-center gap-2 rounded-2xl border px-6 py-4 sm:py-5 text-sm font-bold transition-all active:scale-[0.95] ${selectedLists.length > 0
-                                                            ? 'bg-primary/20 text-primary border-primary/50 hover:bg-primary/30'
-                                                            : 'bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-primary hover:border-primary/30'
+                                                        className={`w-full flex items-center justify-center gap-2 border px-6 py-4 sm:py-5 text-sm font-bold transition-all active:scale-[0.95] ${selectedLists.length > 0
+                                                            ? 'bg-primary text-primary-content border-primary hover:bg-primary-dark'
+                                                            : 'bg-surface-dark border-border-color text-text-primary hover:bg-surface-hover hover:text-primary hover:border-primary'
                                                             }`}
                                                     >
                                                         <List className="w-5 h-5 mx-auto sm:mx-0" />
@@ -480,7 +480,7 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
 
                                                     {/* Dropdown Menu */}
                                                     {showListMenu && (
-                                                        <div className="absolute bottom-full mb-3 right-0 w-64 bg-surface-dark border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-500 flex flex-col animate-in slide-in-from-bottom-2 fade-in duration-200">
+                                                        <div className="absolute bottom-full mb-3 right-0 w-64 bg-surface-dark border border-white/10 rounded-2xl overflow-hidden z-500 flex flex-col animate-in slide-in-from-bottom-2 fade-in duration-200">
                                                             <div className="p-3 border-b border-white/10 bg-black/20">
                                                                 <form onSubmit={handleCreateList} className="flex items-center gap-2">
                                                                     <input

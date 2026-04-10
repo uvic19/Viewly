@@ -133,21 +133,19 @@ export default function Profile() {
     return (
         <div className="min-h-screen pt-4 md:pt-8 pb-20 fade-in px-4 lg:px-8 max-w-[1200px] mx-auto">
             {/* Header / Profile Info */}
-            <div className="bg-surface-dark border border-white/5 rounded-3xl p-8 mb-8 shadow-2xl relative overflow-hidden backdrop-blur-xl">
-                {/* Decorative background flair */}
-                <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+            <div className="bg-surface-dark border border-white/5 rounded-3xl p-8 mb-8 relative overflow-hidden backdrop-blur-xl">
 
                 <div className="flex flex-col sm:flex-row items-center sm:items-start gap-8 relative z-10">
                     <div 
-                        className="w-32 h-32 rounded-full border-4 border-surface shadow-xl bg-cover bg-center shrink-0 ring-4 ring-primary/20"
+                        className="w-32 h-32 rounded-full border-4 border-surface bg-cover bg-center shrink-0"
                         style={{ backgroundImage: user.user_metadata?.avatar_url ? `url('${user.user_metadata.avatar_url}')` : "url('https://lh3.googleusercontent.com/aida-public/AB6AXuD22UXa19q6juUhroXWi_6zBno1_1FHxRSiNxyIvuIBkWLqyPTVXof8d8ZnFRdNIhOWuMB5255CaywncSnoJHABt_nrcSuEYPl4w8brssS5B_ks3-Ix4EXOT7VugKhnpIqj7GRYDn-GpbT2gjjoUfP9FZvnwkeyKF2WeduJTjWixbkkSJOsKW_WdhEZHMv6TjblX8HM7ETy6ZuPyo05taJ0IdHFzu1rnbxIxQWYKHLB0xUXNHLiFj_ciM0dRaHSpHOEprComYhRub4')" }}
                     ></div>
                     <div className="flex-1 text-center sm:text-left">
                         <h1 className="text-4xl font-black text-white mb-2 tracking-tight">
                             {user.user_metadata?.full_name || user.email.split('@')[0]}
                         </h1>
-                        <p className="text-text-secondary text-sm font-medium bg-white/5 inline-flex px-3 py-1 rounded-full items-center gap-2 border border-white/10 shadow-inner">
-                            <span className="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)]"></span>
+                        <p className="text-text-secondary text-sm font-medium bg-white/5 inline-flex px-3 py-1 rounded-full items-center gap-2 border border-white/10">
+                            <span className="w-2 h-2 rounded-full bg-green-500"></span>
                             Pro Watcher
                         </p>
                     </div>
@@ -157,7 +155,7 @@ export default function Profile() {
                                 signOut();
                                 navigate('/login');
                             }}
-                            className="w-full sm:w-auto px-6 py-2.5 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white font-bold rounded-xl transition-all border border-red-500/20 hover:border-red-500 shadow-lg hover:shadow-red-500/25"
+                            className="w-full sm:w-auto px-6 py-2.5 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white font-bold rounded-xl transition-all border border-red-500/20 hover:border-red-500"
                         >
                             Sign Out
                         </button>
@@ -188,7 +186,7 @@ export default function Profile() {
                     </p>
                     <button
                         onClick={() => navigate('/explore')}
-                        className="px-8 py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary-dark transition-colors shadow-lg shadow-primary/20"
+                        className="px-8 py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary-dark transition-colors"
                     >
                         Explore Content
                     </button>
@@ -202,8 +200,7 @@ export default function Profile() {
 
                     {/* Quick Stats Grid */}
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-                        <div className="bg-surface-dark p-6 rounded-3xl border border-white/5 relative overflow-hidden group hover:border-white/10 transition-colors shadow-xl">
-                            <div className="absolute -right-4 -top-4 w-24 h-24 bg-indigo-500/10 rounded-full blur-xl group-hover:bg-indigo-500/20 transition-all"></div>
+                        <div className="bg-surface-dark p-6 rounded-3xl border border-white/5 relative overflow-hidden group hover:border-white/10 transition-colors">
                             <Clock className="w-8 h-8 text-indigo-400 mb-4" />
                             <h4 className="text-sm font-bold text-text-secondary uppercase tracking-wider mb-1">Time Spent</h4>
                             <div className="flex items-baseline gap-2">
@@ -212,8 +209,7 @@ export default function Profile() {
                             </div>
                         </div>
 
-                        <div className="bg-surface-dark p-6 rounded-3xl border border-white/5 relative overflow-hidden group hover:border-white/10 transition-colors shadow-xl">
-                            <div className="absolute -right-4 -top-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-xl group-hover:bg-emerald-500/20 transition-all"></div>
+                        <div className="bg-surface-dark p-6 rounded-3xl border border-white/5 relative overflow-hidden group hover:border-white/10 transition-colors">
                             <Play className="w-8 h-8 text-emerald-400 mb-4" />
                             <h4 className="text-sm font-bold text-text-secondary uppercase tracking-wider mb-1">Total Titles</h4>
                             <div className="flex items-baseline gap-2">
@@ -221,8 +217,7 @@ export default function Profile() {
                             </div>
                         </div>
 
-                        <div className="bg-surface-dark p-6 rounded-3xl border border-white/5 relative overflow-hidden group hover:border-white/10 transition-colors shadow-xl">
-                            <div className="absolute -right-4 -top-4 w-24 h-24 bg-rose-500/10 rounded-full blur-xl group-hover:bg-rose-500/20 transition-all"></div>
+                        <div className="bg-surface-dark p-6 rounded-3xl border border-white/5 relative overflow-hidden group hover:border-white/10 transition-colors">
                             <Film className="w-8 h-8 text-rose-400 mb-4" />
                             <h4 className="text-sm font-bold text-text-secondary uppercase tracking-wider mb-1">Movies</h4>
                             <div className="flex items-baseline gap-2">
@@ -230,8 +225,7 @@ export default function Profile() {
                             </div>
                         </div>
 
-                        <div className="bg-surface-dark p-6 rounded-3xl border border-white/5 relative overflow-hidden group hover:border-white/10 transition-colors shadow-xl">
-                            <div className="absolute -right-4 -top-4 w-24 h-24 bg-amber-500/10 rounded-full blur-xl group-hover:bg-amber-500/20 transition-all"></div>
+                        <div className="bg-surface-dark p-6 rounded-3xl border border-white/5 relative overflow-hidden group hover:border-white/10 transition-colors">
                             <CalendarDays className="w-8 h-8 text-amber-400 mb-4" />
                             <h4 className="text-sm font-bold text-text-secondary uppercase tracking-wider mb-1">TV Shows</h4>
                             <div className="flex items-baseline gap-2">
@@ -243,9 +237,9 @@ export default function Profile() {
                     {/* Deep Dives */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         {/* Top Genres */}
-                        <div className="bg-surface-dark p-6 rounded-3xl border border-white/5 shadow-xl">
+                        <div className="bg-surface-dark p-6 rounded-3xl border border-white/5">
                             <div className="flex items-center gap-3 mb-6 pb-4 border-b border-white/5">
-                                <Star className="w-5 h-5 text-yellow-500" />
+                                <Star className="w-5 h-5 text-amber-500" />
                                 <h3 className="text-lg font-bold text-white">Top Genres</h3>
                             </div>
                             <div className="space-y-4">
@@ -263,7 +257,7 @@ export default function Profile() {
                         </div>
 
                         {/* Top Actors */}
-                        <div className="bg-surface-dark p-6 rounded-3xl border border-white/5 shadow-xl">
+                        <div className="bg-surface-dark p-6 rounded-3xl border border-white/5">
                             <div className="flex items-center gap-3 mb-6 pb-4 border-b border-white/5">
                                 <Users className="w-5 h-5 text-blue-400" />
                                 <h3 className="text-lg font-bold text-white">Top Actors</h3>
@@ -283,7 +277,7 @@ export default function Profile() {
                         </div>
 
                         {/* Top Directors */}
-                        <div className="bg-surface-dark p-6 rounded-3xl border border-white/5 shadow-xl">
+                        <div className="bg-surface-dark p-6 rounded-3xl border border-white/5">
                             <div className="flex items-center gap-3 mb-6 pb-4 border-b border-white/5">
                                 <Briefcase className="w-5 h-5 text-purple-400" />
                                 <h3 className="text-lg font-bold text-white">Top Directors</h3>
