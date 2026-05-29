@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { tmdb } from '../lib/tmdb'
 import { useAuth } from '../context/AuthContext'
 import { useModal } from '../context/ModalContext'
+import { isAuthorized } from '../lib/constants'
 
 const DEFAULT_COLLECTIONS = {
     'plan_to_watch': { name: 'Watchlist', icon: Clock, color: 'text-indigo-500', bgColor: 'bg-indigo-500/10' },
@@ -534,7 +535,7 @@ export default function ListDetails() {
                             <div
                                 key={item.id}
                                 onClick={(e) => {
-                                    if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
+                                    if (e.altKey && isAuthorized(user?.email)) {
                                         const id = item.titles?.tmdb_id;
                                         openStreamingModal({ ...item.titles, id, media_type: item.titles?.type });
                                         return;

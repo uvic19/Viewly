@@ -2,48 +2,51 @@
 @import "tailwindcss";
 
 @theme {
+    --font-sans: "Outfit", sans-serif;
     --font-display: "Outfit", sans-serif;
-    --color-primary: #3b82f6; /* Modern flat blue accent for contrast */
-    --color-primary-content: #ffffff;
-    --color-primary-dark: #2563eb;
+    --color-primary: #ffffff; /* Monochromatic premium accent */
+    --color-primary-content: #000000;
+    --color-primary-dark: #e0e0e0;
     --color-background-light: #f6f6f8;
-    --color-background-dark: #000000; /* Pure black */
+    --color-background-dark: #050505; /* Deepest OLED black from high-end-visual-design */
     --color-surface-light: #ffffff;
-    --color-surface-dark: #111111; /* Flat dark gray */
-    --color-surface-hover: #1a1a1a;
+    --color-surface-dark: rgba(255, 255, 255, 0.03); /* Vantablack cards / very subtle white */
+    --color-surface-hover: rgba(255, 255, 255, 0.06);
     --color-text-primary: #ffffff;
-    --color-text-secondary: #a1a1aa;
-    --color-border-color: #27272a;
+    --color-text-secondary: #888888;
+    --color-border-color: rgba(255, 255, 255, 0.08); /* Hairlines */
 
     --breakpoint-xs: 480px;
 }
 
 @layer base {
+    body {
+        @apply bg-background-dark text-text-primary antialiased;
+    }
 
     /* Global Custom Scrollbar */
     ::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
+        width: 4px;
+        height: 4px;
     }
 
     ::-webkit-scrollbar-track {
-        background: rgba(0, 0, 0, 0.4);
-        border-radius: 8px;
+        background: transparent;
     }
 
     ::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.15);
+        background: rgba(255, 255, 255, 0.1);
         border-radius: 8px;
     }
 
     ::-webkit-scrollbar-thumb:hover {
-        background: rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.2);
     }
 
     /* Firefox */
     html {
         scrollbar-width: thin;
-        scrollbar-color: rgba(255, 255, 255, 0.15) rgba(0, 0, 0, 0.4);
+        scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
     }
 
     .hide-scrollbar::-webkit-scrollbar {
@@ -52,21 +55,7 @@
 
     .hide-scrollbar {
         -ms-overflow-style: none;
-        /* IE and Edge */
         scrollbar-width: none;
-        /* Firefox */
-    }
-
-    /* Mobile adjustments */
-    @media (max-width: 768px) {
-        .scrollbar-none::-webkit-scrollbar {
-            display: none;
-        }
-
-        .scrollbar-none {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
     }
 
     /* Safe Area Utils */
@@ -76,5 +65,19 @@
 
     .pb-safe {
         padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+
+@layer components {
+    .glass-panel {
+        @apply bg-white/[0.02] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_1px_#ffffff0d];
+    }
+
+    .bento-card {
+        @apply bg-white/[0.02] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_1px_#ffffff0d] rounded-[2rem] overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.04] hover:border-white/[0.12];
+    }
+    
+    .btn-premium {
+        @apply rounded-full px-6 py-3 bg-white text-black font-bold transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] hover:bg-gray-200 flex items-center justify-center gap-2;
     }
 }

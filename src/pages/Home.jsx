@@ -8,6 +8,9 @@ import { useModal } from '../context/ModalContext'
 import { useAuth } from '../context/AuthContext'
 import { tmdb, TMDB_IMAGE_SIZES } from '../lib/tmdb'
 import { supabase } from '../lib/supabase'
+import { isAuthorized } from '../lib/constants'
+
+import { client } from '../lib/sanity'
 
 // Optimized Row Component for reusability and performance
 const MovieRow = ({ title, icon: Icon, movies, onOpen, onAdd, onWatched, addingId, subtitle, user }) => {
@@ -24,12 +27,12 @@ const MovieRow = ({ title, icon: Icon, movies, onOpen, onAdd, onWatched, addingI
     };
 
     return (
-        <section className="space-y-4 relative group/row">
+        <section className="space-y-6 relative group/row py-4">
             <div className="flex items-center justify-between px-6 md:px-10 lg:px-16">
-                <div className="flex items-center gap-3">
-                    <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white uppercase italic">{title}</h2>
+                <div className="flex items-center gap-4">
+                    <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white uppercase">{title}</h2>
                     {subtitle && (
-                        <span className="rounded bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary border border-primary/20">
+                        <span className="rounded-full bg-white/[0.05] border border-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-text-secondary">
                             {subtitle}
                         </span>
                     )}
@@ -38,22 +41,27 @@ const MovieRow = ({ title, icon: Icon, movies, onOpen, onAdd, onWatched, addingI
 
             <button
                 onClick={() => scroll('left')}
-                className="absolute left-0 top-1/2 -translate-y-1/2 z-40 h-10 w-10 items-center justify-center bg-surface-dark opacity-0 transition-opacity duration-300 hover:bg-primary hover:text-primary-content group-hover/row:opacity-100 hidden md:flex border border-border-color"
+                className="absolute left-4 top-1/2 -translate-y-1/2 z-40 h-14 w-14 items-center justify-center glass-panel rounded-full opacity-0 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:scale-110 group-hover/row:opacity-100 hidden md:flex active:scale-95 shadow-2xl"
             >
-                <ChevronLeft className="w-6 h-6 text-white" />
+                <ChevronLeft className="w-7 h-7 text-white" strokeWidth={1.5} />
             </button>
 
             <div
                 ref={scrollRef}
-                className="flex gap-4 sm:gap-5 overflow-x-auto pb-6 px-6 md:px-10 lg:px-16 snap-x hide-scrollbar"
+                className="flex gap-4 sm:gap-6 overflow-x-auto pb-8 px-6 md:px-10 lg:px-16 snap-x hide-scrollbar"
             >
                 {movies.map((movie, idx) => (
                     <div
-                        key={`${movie.id}-${idx}`}
+                        key={`${movie.id || movie._id}-${idx}`}
                         className="min-w-[160px] w-[160px] sm:min-w-[220px] sm:w-[220px] flex-none snap-start"
                     >
                         <TitleCard
-                            title={{ ...movie, media_type: movie.media_type || (movie.title ? 'movie' : 'tv') }}
+                            title={{ 
+                                ...movie, 
+                                media_type: movie.media_type || (movie.title ? 'movie' : 'tv'),
+                                // Map Sanity image if available
+                                poster_path: movie.poster ? movie.poster : movie.poster_path 
+                            }}
                             onWatched={onWatched}
                         />
                     </div>
@@ -62,9 +70,9 @@ const MovieRow = ({ title, icon: Icon, movies, onOpen, onAdd, onWatched, addingI
 
             <button
                 onClick={() => scroll('right')}
-                className="absolute right-0 top-1/2 -translate-y-1/2 z-40 h-10 w-10 items-center justify-center bg-surface-dark opacity-0 transition-opacity duration-300 hover:bg-primary hover:text-primary-content group-hover/row:opacity-100 hidden md:flex border border-border-color"
+                className="absolute right-4 top-1/2 -translate-y-1/2 z-40 h-14 w-14 items-center justify-center glass-panel rounded-full opacity-0 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:scale-110 group-hover/row:opacity-100 hidden md:flex active:scale-95 shadow-2xl"
             >
-                <ChevronRight className="w-6 h-6 text-white" />
+                <ChevronRight className="w-7 h-7 text-white" strokeWidth={1.5} />
             </button>
         </section>
     );
@@ -78,6 +86,7 @@ export default function Home() {
     const [isRouletteOpen, setIsRouletteOpen] = useState(false);
     const [isMoodPickerOpen, setIsMoodPickerOpen] = useState(false);
     const [heroMovie, setHeroMovie] = useState(null);
+    const [sanityMovies, setSanityMovies] = useState([]);
     const [lists, setLists] = useState({
         trending: [],
         watchlist: [],
@@ -93,14 +102,17 @@ export default function Home() {
         const fetchHomeData = async () => {
             try {
                 // Fetch everything concurrently for maximum speed
-                const [trending, popular, topRated, upcoming, indianMovies, indianShows] = await Promise.all([
+                const [trending, popular, topRated, upcoming, indianMovies, indianShows, sanityData] = await Promise.all([
                     tmdb.getTrending(),
                     tmdb.getPopular(),
                     tmdb.getTopRated(),
                     tmdb.getUpcoming(),
                     tmdb.getIndianMovies(),
-                    tmdb.getIndianShows()
+                    tmdb.getIndianShows(),
+                    client.fetch('*[_type == "movie"][0...10]').catch(() => [])
                 ]);
+
+                setSanityMovies(sanityData);
 
                 // Set Hero from trending
                 if (trending?.length > 0) {
@@ -191,38 +203,37 @@ export default function Home() {
             <MoodRouletteModal isOpen={isMoodPickerOpen} onClose={() => setIsMoodPickerOpen(false)} />
 
             {/* Hero Section */}
-            <div className="w-full relative mb-12">
-                <div className="relative overflow-hidden bg-surface-dark w-full min-h-[70vh] border-b border-border-color">
+            <div className="w-full relative mb-24">
+                <div className="relative overflow-hidden bg-background-dark w-full min-h-[85vh]">
                     {isLoading ? (
-                        <div className="absolute inset-0 flex flex-col justify-end px-6 md:px-10 lg:px-16 py-12 md:py-24 bg-surface-dark">
+                        <div className="absolute inset-0 flex flex-col justify-end px-6 md:px-10 lg:px-16 py-12 md:py-32 bg-background-dark">
                             <div className="animate-pulse flex flex-col gap-6 max-w-2xl w-full">
-                                <div className="h-6 w-32 bg-white/10 rounded-xl"></div>
-                                <div className="h-16 md:h-24 w-full md:w-3/4 bg-white/10 rounded-2xl"></div>
-                                <div className="space-y-3">
-                                    <div className="h-4 w-full bg-white/10 rounded-md"></div>
-                                    <div className="h-4 w-5/6 bg-white/10 rounded-md"></div>
-                                    <div className="h-4 w-4/6 bg-white/10 rounded-md"></div>
+                                <div className="h-6 w-32 bg-white/5 rounded-full"></div>
+                                <div className="h-16 md:h-24 w-full md:w-3/4 bg-white/5 rounded-[2rem]"></div>
+                                <div className="space-y-4">
+                                    <div className="h-4 w-full bg-white/5 rounded-full"></div>
+                                    <div className="h-4 w-5/6 bg-white/5 rounded-full"></div>
                                 </div>
-                                <div className="h-14 w-48 bg-white/10 rounded-2xl mt-4"></div>
                             </div>
                         </div>
                     ) : heroMovie ? (
                         <>
                             <div
-                                className="absolute inset-0 bg-cover bg-center transition-opacity duration-1000"
+                                className="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 scale-[1.02]"
                                 style={{ backgroundImage: `url('${tmdb.getImageUrl(heroMovie.backdrop_path, TMDB_IMAGE_SIZES.BACKDROP)}')` }}
                             ></div>
-                            <div className="absolute inset-0 bg-black/70"></div>
+                            <div className="absolute inset-0 bg-gradient-to-t from-background-dark via-background-dark/80 to-transparent"></div>
+                            <div className="absolute inset-0 bg-black/30"></div> {/* Subtle dark overlay for readability */}
 
-                            <div className="relative flex flex-col items-start justify-end gap-6 px-6 md:px-10 lg:px-16 py-12 md:py-24 h-full min-h-[70vh]">
-                                <div className="space-y-4 max-w-2xl">
-                                    <div className="inline-flex w-fit items-center gap-2 bg-primary px-3 py-1.5 text-xs font-black text-primary-content uppercase tracking-widest">
-                                        <Flame className="w-4 h-4 fill-primary-content" />
+                            <div className="relative flex flex-col items-start justify-end gap-8 px-6 md:px-10 lg:px-16 py-12 md:py-32 h-full min-h-[85vh] animate-in fade-in slide-in-from-bottom-12 duration-1000 ease-[cubic-bezier(0.32,0.72,0,1)]">
+                                <div className="space-y-6 max-w-4xl">
+                                    <div className="inline-flex w-fit items-center gap-2 glass-panel px-4 py-2 rounded-full text-[10px] font-black text-white uppercase tracking-[0.2em]">
+                                        <Flame className="w-4 h-4 text-orange-400" />
                                         <span>On Fire Today</span>
                                     </div>
-                                    <h1 className="text-4xl xs:text-5xl font-black leading-[1.1] tracking-tighter text-white md:text-6xl lg:text-8xl cursor-pointer hover:text-primary transition-all duration-300"
+                                    <h1 className="text-5xl xs:text-6xl font-black leading-[1.05] tracking-tighter text-white md:text-7xl lg:text-[7rem] cursor-pointer hover:opacity-80 transition-opacity duration-500"
                                         onClick={(e) => {
-                                            if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
+                                            if (e.altKey && isAuthorized(user?.email)) {
                                                 const id = heroMovie.id;
                                                 openStreamingModal(heroMovie);
                                                 return;
@@ -231,21 +242,23 @@ export default function Home() {
                                         }}>
                                         {heroMovie.title || heroMovie.name}
                                     </h1>
-                                    <p className="text-base text-text-secondary/90 md:text-xl font-medium max-w-xl line-clamp-3 md:line-clamp-4 leading-relaxed">
+                                    <p className="text-lg text-text-secondary md:text-2xl font-medium max-w-2xl line-clamp-3 leading-relaxed">
                                         {heroMovie.overview}
                                     </p>
                                 </div>
-                                <div className="flex flex-col sm:flex-row flex-wrap gap-4 w-full md:w-auto">
+                                <div className="flex flex-col sm:flex-row flex-wrap gap-4 w-full md:w-auto mt-4">
                                     <button
                                         onClick={(e) => {
-                                            if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
+                                            if (e.altKey && isAuthorized(user?.email)) {
                                                 openStreamingModal(heroMovie);
                                                 return;
                                             }
                                             openModal(heroMovie);
                                         }}
-                                        className="group flex-1 sm:flex-none flex items-center justify-center gap-3 bg-white px-10 py-4 text-lg font-black text-black hover:bg-gray-200 transition-colors">
-                                        <Play className="w-6 h-6 fill-black text-black" />
+                                        className="btn-premium px-10 py-5 text-lg">
+                                        <div className="w-8 h-8 rounded-full bg-black/10 flex items-center justify-center mr-1">
+                                            <Play className="w-4 h-4 fill-black text-black" />
+                                        </div>
                                         Watch Details
                                     </button>
                                 </div>
@@ -255,96 +268,85 @@ export default function Home() {
                 </div>
             </div>
 
-            {/* USP Features Section */}
-            <div className="px-6 md:px-10 lg:px-16 mb-16">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                    {/* Judge By Para USP */}
+            {/* USP Features Section - Asymmetrical Bento Grid */}
+            <div className="px-4 md:px-8 lg:px-12 mb-24">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 max-w-[1400px] mx-auto">
+                    {/* Judge By Para USP - Spans 2 columns on Desktop */}
                     <div
                         onClick={() => setIsJudgeParaOpen(true)}
-                        className="group relative overflow-hidden bg-surface-dark border border-border-color p-8 sm:p-10 cursor-pointer hover:bg-surface-hover transition-colors duration-300 flex flex-col items-start justify-between min-h-[250px]"
+                        className="group bento-card p-10 lg:col-span-2 cursor-pointer flex flex-col justify-between min-h-[300px]"
                     >
-
-                        <div className="space-y-4 relative z-10 w-full">
-                            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 text-primary mb-6 group-hover:scale-110 transition-transform duration-500">
-                                <BookOpen className="w-7 h-7" />
+                        <div className="space-y-6 relative z-10 w-full max-w-lg">
+                            <div className="w-16 h-16 rounded-[1.2rem] bg-white/[0.05] border border-white/10 flex items-center justify-center text-white mb-2 group-hover:bg-white/[0.1] transition-colors duration-500">
+                                <BookOpen className="w-8 h-8" strokeWidth={1.5} />
                             </div>
-                            <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight group-hover:text-primary transition-colors">Judge By Para</h3>
-                            <p className="text-text-secondary font-medium leading-relaxed max-w-sm">
-                                Don't judge a movie by its cover. Read a random description and discover hidden gems.
+                            <h3 className="text-3xl sm:text-4xl font-black text-white tracking-tight uppercase">Judge By Para</h3>
+                            <p className="text-lg text-text-secondary font-medium leading-relaxed">
+                                Don't judge a movie by its cover. Read a random description and discover hidden gems instantly.
                             </p>
                         </div>
+                        <div className="mt-8 flex items-center gap-3 text-xs font-black text-white uppercase tracking-[0.2em]">
+                            Try it now 
+                            <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center group-hover:translate-x-2 transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]">
+                                <ArrowRight className="w-4 h-4" />
+                            </div>
+                        </div>
+                    </div>
 
-                        <div className="mt-8 flex items-center gap-2 text-sm font-bold text-white group-hover:text-primary transition-colors uppercase tracking-widest relative z-10">
-                            Try it now <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform" />
+                    {/* Mood Picker USP - Spans 2 rows on Desktop */}
+                    <div
+                        onClick={() => setIsMoodPickerOpen(true)}
+                        className="group bento-card p-10 lg:col-span-1 lg:row-span-2 cursor-pointer flex flex-col justify-between min-h-[300px] bg-gradient-to-br from-white/[0.02] to-white/[0.05]"
+                    >
+                        <div className="space-y-6 relative z-10 w-full">
+                            <div className="w-16 h-16 rounded-[1.2rem] bg-white/[0.05] border border-white/10 flex items-center justify-center text-white mb-2 group-hover:bg-white/[0.1] transition-colors duration-500">
+                                <Sparkles className="w-8 h-8" strokeWidth={1.5} />
+                            </div>
+                            <h3 className="text-3xl sm:text-4xl font-black text-white tracking-tight uppercase">Mood Picker</h3>
+                            <p className="text-lg text-text-secondary font-medium leading-relaxed">
+                                Feeling happy, sad, or adventurous? Our vibe-check algorithm finds the exact match for your current state.
+                            </p>
+                        </div>
+                        <div className="mt-8 flex items-center gap-3 text-xs font-black text-white uppercase tracking-[0.2em]">
+                            Vibe Check 
+                            <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center group-hover:translate-x-2 transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]">
+                                <ArrowRight className="w-4 h-4" />
+                            </div>
                         </div>
                     </div>
 
                     {/* List Roulette USP */}
                     <div
                         onClick={() => {
-                            if (user) {
-                                setIsRouletteOpen(true);
-                            } else {
-                                alert("Please sign in to use the List Roulette.");
-                            }
+                            if (user) setIsRouletteOpen(true);
+                            else alert("Please sign in to use the List Roulette.");
                         }}
-                        className="group relative overflow-hidden bg-surface-dark border border-border-color p-8 sm:p-10 cursor-pointer hover:bg-surface-hover transition-colors duration-300 flex flex-col items-start justify-between min-h-[250px]"
+                        className="group bento-card p-10 cursor-pointer flex flex-col justify-between min-h-[300px]"
                     >
-
-                        <div className="space-y-4 relative z-10 w-full">
-                            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 text-primary mb-6 group-hover:scale-110 transition-transform duration-500">
-                                <Dices className="w-7 h-7" />
+                        <div className="space-y-6 relative z-10 w-full">
+                            <div className="w-16 h-16 rounded-[1.2rem] bg-white/[0.05] border border-white/10 flex items-center justify-center text-white mb-2 group-hover:bg-white/[0.1] transition-colors duration-500">
+                                <Dices className="w-8 h-8" strokeWidth={1.5} />
                             </div>
-                            <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight group-hover:text-primary transition-colors">List Roulette</h3>
-                            <p className="text-text-secondary font-medium leading-relaxed max-w-sm">
-                                Got too many movies in your watchlist? Let our algorithm pick the perfect one.
+                            <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight uppercase">List Roulette</h3>
+                            <p className="text-text-secondary font-medium leading-relaxed">
+                                Too many movies saved? Let fate decide tonight's watch.
                             </p>
-                        </div>
-
-                        <div className="mt-8 flex items-center gap-2 text-sm font-bold text-white group-hover:text-primary transition-colors uppercase tracking-widest relative z-10">
-                            Pick from List <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform" />
-                        </div>
-                    </div>
-
-                    {/* Mood Picker USP */}
-                    <div
-                        onClick={() => setIsMoodPickerOpen(true)}
-                        className="group relative overflow-hidden bg-surface-dark border border-border-color p-8 sm:p-10 cursor-pointer hover:bg-surface-hover transition-colors duration-300 flex flex-col items-start justify-between min-h-[250px]"
-                    >
-
-                        <div className="space-y-4 relative z-10 w-full">
-                            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 text-primary mb-6 group-hover:scale-110 transition-transform duration-500">
-                                <Sparkles className="w-7 h-7" />
-                            </div>
-                            <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight group-hover:text-primary transition-colors">Mood Picker</h3>
-                            <p className="text-text-secondary font-medium leading-relaxed max-w-sm">
-                                Feeling happy, sad, or adventurous? Our vibe-check algorithm finds the exact match.
-                            </p>
-                        </div>
-
-                        <div className="mt-8 flex items-center gap-2 text-sm font-bold text-white group-hover:text-primary transition-colors uppercase tracking-widest relative z-10">
-                            Vibe Check <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform" />
                         </div>
                     </div>
 
                     {/* Give Random USP */}
                     <div
                         onClick={handleHeroRandomPick}
-                        className="group relative overflow-hidden bg-surface-dark border border-border-color p-8 sm:p-10 cursor-pointer hover:bg-surface-hover transition-colors duration-300 flex flex-col items-start justify-between min-h-[250px]"
+                        className="group bento-card p-10 cursor-pointer flex flex-col justify-between min-h-[300px]"
                     >
-
-                        <div className="space-y-4 relative z-10 w-full">
-                            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 text-primary mb-6 group-hover:scale-110 transition-transform duration-500">
-                                <Shuffle className="w-7 h-7" />
+                        <div className="space-y-6 relative z-10 w-full">
+                            <div className="w-16 h-16 rounded-[1.2rem] bg-white/[0.05] border border-white/10 flex items-center justify-center text-white mb-2 group-hover:bg-white/[0.1] transition-colors duration-500">
+                                <Shuffle className="w-8 h-8" strokeWidth={1.5} />
                             </div>
-                            <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight group-hover:text-primary transition-colors">Give Random</h3>
-                            <p className="text-text-secondary font-medium leading-relaxed max-w-sm">
-                                Feeling adventurous? We'll instantly fetch a highly-rated movie out of thin air from the trending ones globally.
+                            <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight uppercase">Random Pick</h3>
+                            <p className="text-text-secondary font-medium leading-relaxed">
+                                Instantly fetch a highly-rated movie from trending globally.
                             </p>
-                        </div>
-
-                        <div className="mt-8 flex items-center gap-2 text-sm font-bold text-white group-hover:text-primary transition-colors uppercase tracking-widest relative z-10">
-                            Surprise me <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform" />
                         </div>
                     </div>
                 </div>
@@ -359,6 +361,16 @@ export default function Home() {
                     onOpen={openModal}
                     onAdd={handleAddTitle}
                     onWatched={handleMarkAsWatched}
+                    addingId={addingId}
+                    user={user}
+                />
+
+                <MovieRow
+                    title="Featured Specials"
+                    subtitle="Sanity CMS"
+                    movies={sanityMovies}
+                    onOpen={openModal}
+                    onAdd={handleAddTitle}
                     addingId={addingId}
                     user={user}
                 />

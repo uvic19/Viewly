@@ -214,13 +214,13 @@ export default function Explore() {
                     <div className="flex bg-white/5 rounded-lg p-1 mb-8">
                         <button
                             onClick={() => setActiveTab('movie')}
-                            className={`flex-1 py-1.5 text-sm font-semibold rounded-md transition-all ${activeTab === 'movie' ? 'bg-primary text-white shadow-md' : 'text-text-secondary hover:text-white'}`}
+                            className={`flex-1 py-1.5 text-sm font-semibold rounded-md transition-all ${activeTab === 'movie' ? 'bg-primary text-black shadow-md' : 'text-text-secondary hover:text-white'}`}
                         >
                             Movies
                         </button>
                         <button
                             onClick={() => setActiveTab('tv')}
-                            className={`flex-1 py-1.5 text-sm font-semibold rounded-md transition-all ${activeTab === 'tv' ? 'bg-primary text-white shadow-md' : 'text-text-secondary hover:text-white'}`}
+                            className={`flex-1 py-1.5 text-sm font-semibold rounded-md transition-all ${activeTab === 'tv' ? 'bg-primary text-black shadow-md' : 'text-text-secondary hover:text-white'}`}
                         >
                             TV Shows
                         </button>
@@ -235,7 +235,7 @@ export default function Explore() {
                                     <button
                                         key={key}
                                         onClick={() => setFilters(prev => ({ ...prev, sortBy: val }))}
-                                        className={`px-3 py-1.5 text-xs font-medium rounded-full transition-all border ${filters.sortBy === val ? 'bg-primary border-primary text-white shadow-[0_0_10px_rgba(59,130,246,0.3)]' : 'bg-white/5 border-white/10 text-text-secondary hover:bg-white/10 hover:text-white'}`}
+                                        className={`px-3 py-1.5 text-xs font-bold rounded-full transition-all border ${filters.sortBy === val ? 'bg-primary border-primary text-black shadow-[0_0_15px_rgba(255,255,255,0.15)]' : 'bg-white/5 border-white/10 text-text-secondary hover:bg-white/10 hover:text-white'}`}
                                     >
                                         {key}
                                     </button>
@@ -401,7 +401,7 @@ function FilterSection({ title, options, active, onSelect, isCollapsed, onToggle
                             <button
                                 key={name}
                                 onClick={() => onSelect(val)}
-                                className={`px-3 py-1.5 text-[11px] font-medium rounded-full transition-all border ${active === val ? 'bg-primary border-primary text-white shadow-[0_0_8px_rgba(59,130,246,0.3)]' : 'bg-surface border-white/5 text-text-secondary hover:bg-white/10 hover:border-white/20 hover:text-white'}`}
+                                className={`px-3 py-1.5 text-[11px] font-bold rounded-full transition-all border ${active === val ? 'bg-primary border-primary text-black shadow-[0_0_15px_rgba(255,255,255,0.15)]' : 'bg-surface border-white/5 text-text-secondary hover:bg-white/10 hover:border-white/20 hover:text-white'}`}
                             >
                                 {name}
                             </button>

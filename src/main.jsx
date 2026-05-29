@@ -5,6 +5,12 @@ import { registerSW } from 'virtual:pwa-register'
 import './index.css'
 import App from './App.jsx'
 
+// Capture the install prompt globally
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  window.deferredPrompt = e;
+});
+
 // Register service worker with auto-update
 registerSW({ immediate: true })
 

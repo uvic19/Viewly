@@ -106,7 +106,7 @@ export const tmdb = {
 
     async getDetails(id, type) {
         if (!TMDB_API_KEY) throw new Error('TMDB API Key is missing');
-        const response = await fetch(`${BASE_URL}/${type}/${id}?api_key=${TMDB_API_KEY}&append_to_response=credits,videos,watch/providers`);
+        const response = await fetch(`${BASE_URL}/${type}/${id}?api_key=${TMDB_API_KEY}&append_to_response=credits,videos,watch/providers,external_ids`);
         if (!response.ok) throw new Error('Failed to fetch details from TMDB');
         const data = await response.json();
         return data;

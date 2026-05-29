@@ -3,6 +3,7 @@ import { Search, Loader2, Plus, Check, Film, Sparkles } from 'lucide-react';
 import { tmdb } from '../../lib/tmdb';
 import { useModal } from '../../context/ModalContext';
 import { useNavigate } from 'react-router-dom';
+import { isAuthorized } from '../../lib/constants';
 
 export default function SearchBar({ onSelect }) {
     const [query, setQuery] = useState('');
@@ -109,7 +110,7 @@ export default function SearchBar({ onSelect }) {
                                 <div
                                     key={item.id}
                                     onClick={(e) => {
-                                        if (e.altKey && user?.email === 'krishdeshmukh19@gmail.com') {
+                                        if (e.altKey && isAuthorized(user?.email)) {
                                             openStreamingModal(item);
                                             return;
                                         }

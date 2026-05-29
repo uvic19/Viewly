@@ -219,14 +219,14 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
     const providers = providerData?.flatrate || providerData?.rent || providerData?.buy || [];
 
     return (
-        <div className="fixed inset-0 z-200 flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-8 bg-black/95">
+        <div className="fixed inset-0 z-200 flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-8 bg-black/60 backdrop-blur-3xl">
             <div
                 className="fixed inset-0"
                 onClick={onClose}
             ></div>
 
             <div
-                className="relative w-full max-w-7xl bg-surface-dark border-t sm:border border-border-color flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-8 sm:zoom-in-95 duration-300"
+                className="relative w-full max-w-7xl glass-panel border-t sm:border border-white/10 rounded-t-[2.5rem] sm:rounded-[2.5rem] flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-8 sm:zoom-in-95 duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] shadow-2xl"
                 style={{ height: 'auto', maxHeight: '92vh' }}
             >
                 <button
@@ -307,13 +307,13 @@ export default function MovieDetailsModal({ titleData, isOpen, onClose, onAdd, o
                                         <span className="text-white/20">No Image</span>
                                     </div>
                                 )}
-                                <div className="absolute inset-x-0 bottom-0 bg-black/80 h-20"></div>
+                                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background-dark to-transparent h-32"></div>
                             </div>
 
                             <div className="p-4 sm:p-6 md:p-10 flex flex-col flex-1">
                                 {/* Title & Metadata */}
                                 <div className="space-y-4">
-                                    <h2 className="text-2xl md:text-5xl font-black text-white tracking-tight leading-tight">
+                                    <h2 className="text-3xl md:text-6xl font-black text-white tracking-tighter leading-[1.05] uppercase">
                                         {details.title || details.name}
                                     </h2>
 
