@@ -101,7 +101,7 @@ export default function Search() {
     };
 
     return (
-        <div className="min-h-screen pt-24 pb-20 px-6 md:px-10 lg:px-16 space-y-8">
+        <div className="min-h-screen pt-28 md:pt-32 pb-20 px-6 md:px-10 lg:px-16 space-y-8">
             {/* Header & Filters */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                 <div className="space-y-2">

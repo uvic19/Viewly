@@ -77,7 +77,7 @@ export default function StreamingModal({ isOpen, onClose, movie }) {
                     </button>
 
                     <button 
-                        onClick={() => handleSelect(`https://moviebox.ph/search/${encodeURIComponent(movie.title || movie.name)}`)}
+                        onClick={() => handleSelect(`https://moviebox.ph/web/searchResult?keyword=${encodeURIComponent(movie.title || movie.name)}`)}
                         className="w-full flex items-center gap-4 p-4 glass-panel rounded-xl hover:bg-white/[0.05] hover:border-white/[0.15] transition-all duration-300 group"
                     >
                         <div className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-primary group-hover:text-black transition-colors">

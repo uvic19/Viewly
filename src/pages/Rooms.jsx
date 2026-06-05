@@ -387,7 +387,7 @@ export default function Rooms() {
     }
 
     return (
-        <div className="flex-1 w-full max-w-[1440px] px-4 py-8 md:px-10 lg:px-16 mx-auto">
+        <div className="flex-1 w-full max-w-[1440px] px-4 pt-28 pb-8 md:pt-32 md:px-10 lg:px-16 mx-auto">
             {viewMode === 'list' && (
                 <>
                     {isLoading ? (
@@ -683,7 +683,7 @@ export default function Rooms() {
                         </div>
                         {/* Suggestion Dropdown */}
                         {searchQuery && searchResults.length > 0 && !isSearching && (
-                            <div className="absolute top-full left-0 right-0 mt-2 bg-surface-dark/95 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden">
+                            <div className="absolute top-full left-0 right-0 mt-2 bg-[#050505]/95 backdrop-blur-2xl border border-white/10 rounded-2xl overflow-hidden z-[200]">
                                 {isSearchFuzzy && (
                                     <div className="px-4 py-2 text-[10px] font-black uppercase tracking-widest text-primary/70 bg-primary/5 flex items-center gap-2 border-b border-white/5">
                                         <Sparkles className="w-3.5 h-3.5" />

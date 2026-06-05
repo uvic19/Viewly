@@ -131,7 +131,7 @@ export default function Profile() {
     const daysWatched = (stats.totalMinutes / (60 * 24)).toFixed(1);
 
     return (
-        <div className="min-h-screen pt-4 md:pt-8 pb-20 fade-in px-4 lg:px-8 max-w-[1200px] mx-auto">
+        <div className="min-h-screen pt-28 md:pt-32 pb-20 fade-in px-4 lg:px-8 max-w-[1200px] mx-auto">
             {/* Header / Profile Info */}
             <div className="bg-surface-dark border border-white/5 rounded-3xl p-8 mb-8 relative overflow-hidden backdrop-blur-xl">
 

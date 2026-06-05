@@ -6,7 +6,7 @@ export default function NotFound() {
     const navigate = useNavigate();
 
     return (
-        <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center space-y-8 bg-background-dark relative overflow-hidden">
+        <div className="min-h-screen flex flex-col items-center justify-center px-6 pb-6 pt-28 md:pt-32 text-center space-y-8 bg-background-dark relative overflow-hidden">
             {/* Background elements */}
             <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-[120px] animate-pulse"></div>
             <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-indigo-500/10 rounded-full blur-[150px] animate-pulse duration-5000"></div>

@@ -70,11 +70,11 @@
 
 @layer components {
     .glass-panel {
-        @apply bg-white/[0.02] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_1px_#ffffff0d];
+        @apply bg-[#050505]/80 backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_1px_#ffffff0d];
     }
 
     .bento-card {
-        @apply bg-white/[0.02] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_1px_#ffffff0d] rounded-[2rem] overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/[0.04] hover:border-white/[0.12];
+        @apply bg-[#050505]/80 backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_1px_#ffffff0d] rounded-[2rem] overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-[#050505]/90 hover:border-white/[0.12];
     }
     
     .btn-premium {

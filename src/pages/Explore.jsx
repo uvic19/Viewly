@@ -201,7 +201,7 @@ export default function Explore() {
     };
 
     return (
-        <div className="flex flex-col md:flex-row min-h-screen pt-4 pb-20 fade-in px-4 lg:px-8 max-w-[1600px] mx-auto gap-8">
+        <div className="flex flex-col md:flex-row min-h-screen pt-28 pb-20 md:pt-32 fade-in px-4 lg:px-8 max-w-[1600px] mx-auto gap-8">
             {/* Sidebar Filters */}
             <aside className="w-full md:w-72 shrink-0 md:sticky md:top-24 h-max">
                 <div className="bg-surface-dark border border-white/5 rounded-2xl p-6 shadow-xl backdrop-blur-md">

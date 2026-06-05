@@ -16,7 +16,7 @@ export default function Login() {
     }
 
     return (
-        <div className="min-h-[80vh] flex items-center justify-center p-4 animate-in fade-in duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]">
+        <div className="min-h-[80vh] flex items-center justify-center px-4 pb-4 pt-28 md:pt-32 animate-in fade-in duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]">
             <div className="relative w-full max-w-md glass-panel rounded-[2.5rem] p-8 sm:p-12 flex flex-col items-center overflow-hidden shadow-2xl">
                 
                 {/* Background Glow */}

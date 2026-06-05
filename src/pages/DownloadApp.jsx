@@ -52,7 +52,7 @@ export default function DownloadApp() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 fade-in max-w-4xl mx-auto py-12">
+    <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 fade-in max-w-4xl mx-auto pb-12 pt-28 md:pt-32">
       <div className="bg-surface-dark border border-white/5 rounded-3xl p-8 md:p-12 shadow-2xl backdrop-blur-md w-full max-w-2xl text-center relative overflow-hidden">
         {/* Decorative background elements */}
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">

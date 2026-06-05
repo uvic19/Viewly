@@ -331,7 +331,7 @@ export default function ListDetails() {
     }
 
     return (
-        <div className="flex flex-col lg:flex-row min-h-screen pt-4 md:pt-8 pb-20 fade-in px-4 lg:px-8 max-w-[1600px] mx-auto gap-8">
+        <div className="flex flex-col lg:flex-row min-h-screen pt-28 md:pt-32 pb-20 fade-in px-4 lg:px-8 max-w-[1600px] mx-auto gap-8">
             {/* Sidebar Filters */}
             <aside className="w-full lg:w-72 shrink-0 lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)] order-2 lg:order-1">
                 <div className="bg-surface-dark border border-white/5 rounded-2xl p-6 backdrop-blur-md h-full overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 hover:scrollbar-thumb-white/20">

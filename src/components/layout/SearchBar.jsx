@@ -85,7 +85,7 @@ export default function SearchBar({ onSelect }) {
 
             {/* Dropdown Results */}
             {isOpen && (
-                <div className="absolute top-full left-0 right-0 sm:left-auto sm:right-0 sm:w-96 lg:w-[130%] mt-2 bg-surface-dark/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-200">
+                <div className="absolute top-full left-0 right-0 sm:left-auto sm:right-0 sm:w-96 lg:w-[130%] mt-2 bg-[#050505]/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-[200]">
                     {isLoading ? (
                         <div className="py-2">
                             {[...Array(4)].map((_, i) => (

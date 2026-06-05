@@ -89,7 +89,7 @@ export default function Library() {
     }
 
     return (
-        <div className="flex-1 w-full max-w-[1440px] px-4 py-8 md:px-10 lg:px-16 mx-auto space-y-12">
+        <div className="flex-1 w-full max-w-[1440px] px-4 pt-28 pb-8 md:pt-32 md:px-10 lg:px-16 mx-auto space-y-12">
             {/* Header */}
             <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
                 <div className="flex flex-col gap-2">
