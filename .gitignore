@@ -10,15 +10,31 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+.env
+.env.*
 *.local
 
-# Editor directories and files
+# Editor & AI agent directories
 .vscode/*
 !.vscode/extensions.json
 .idea
+.claude/
+.cursor/
+.code-review-graph/
+.cursorrules
+.mcp.json
+.opencode.json
+.windsurfrules
+AGENTS.md
+CLAUDE.md
+GEMINI.md
 .DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+
+# Local scratch scripts
+test_upsert.*
+replace_cinehd.js
